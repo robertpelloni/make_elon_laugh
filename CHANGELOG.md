@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.38.1] - 2026-12-21
+
+### Fixed
+- **Missing Pillow dependency (`requirements.txt`)**: added `Pillow==13.0.0` (imported by `meme_generator.py`); verified with a clean project-local `.venv` install.
+- **Stale dashboard branding test**: restored "Command Center" wording in `templates/index.html` (title + subtitle) per project docs; `test_index_route` passes.
+- **CLI stdout crash on Windows (`generate_digest.py`)**: `--format stdout` now falls back to UTF-8 byte output when the console encoding (e.g. cp1252) cannot print emoji.
+- **Rotted scheduling test date (`test_bot.py`)**: `test_schedule_with_media_theme` now schedules its pending tweet 30 days in the future relative to wall-clock time instead of a fixed 2026-12-01 date.
+- Verified: 110/110 unit tests green, `flake8` clean, `bot.py --dry-run` exit 0; Edge QA on 127.0.0.1:5001 returned 200 across `/`, `/api/stats`, `/api/schedule`, `/api/digest`, `/api/syndication/metrics`, with graceful `/api/shutdown` verified.
+
 ## [0.38.0] - 2026-11-09
 
 ### Changed

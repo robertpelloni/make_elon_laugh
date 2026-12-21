@@ -1993,6 +1993,10 @@ class TestSyndication(unittest.TestCase):
 
     def test_schedule_with_media_theme(self):
         """Tests scheduling tweets with visual meme card media attachments."""
+        from datetime import datetime, timedelta, timezone
+        # Tweet 1 must stay in the future relative to wall-clock "now" so that
+        # only tweet 2 counts as due in step 3 (fixed dates rot as time passes).
+        future_time = (datetime.now(timezone.utc) + timedelta(days=30)).strftime("%Y-%m-%d %H:%M:%S")
         test_db = f"test_sched_media_{int(time.time() * 1000)}.db"
         try:
             db.init_db(test_db)
@@ -2000,7 +2004,7 @@ class TestSyndication(unittest.TestCase):
             # 1. Test database enqueuing and retrieval with media_theme
             tid = db.schedule_tweet(
                 "Starship landing test verified 🚀",
-                "2026-12-01 12:00:00",
+                future_time,
                 persona="tactful_engineer",
                 account_handle="@make_elon_laugh",
                 media_theme="cyberpunk",

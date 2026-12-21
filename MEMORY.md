@@ -6,7 +6,7 @@
 - All controls have explicit interactive forms, distinct labels, and tooltip guidance for complete operational clarity.
 - Visual meme card generation is provided via `meme_generator.py` and `joke_generator.py` using Pillow, outputting base64-encoded PNG cards accessible at `/api/test-generate-meme`.
 - The desktop system tray companion is located in `tray.py`, allowing operators on desktop environments to launch the dashboard, run checks, and quit servers, while cleanly detecting headless environments and remaining non-blocking.
-- The global version string is governed centrally by `VERSION.md` (currently `v0.37.0`) and dynamically read by the dashboard and documentation.
+- The global version string is governed centrally by `VERSION.md` (currently `v0.38.1`) and dynamically read by the dashboard and documentation.
 - AI-Driven Smart Layout Auto-Selection (`meme_generator.py`, `dashboard.py`) evaluates panel counts, content length, and character density to automatically recommend between 2x2 grid and side-by-side composite formats, explaining rationale via `/api/meme/composite/recommend-layout` and UI banners.
 - Multi-Image Composite Infographic Generator & Grid Layout Engine (`meme_generator.py`) produces 4-quadrant grids (800x620) and dual-card side-by-side graphics (800x420) across 4 themes with REST downloads (`/api/meme/composite/download`).
 - Dynamic Tone Stylist & Rephraser Engine (`joke_generator.py`, `/api/content/rephrase`) provides 4 style variations (`witty`, `concise`, `enthusiastic`, `academic`) with prompt instructions and offline fallbacks, wired directly into Command Center queue planning.
@@ -32,3 +32,5 @@
 - The CLI report exporter (`generate_digest.py`) supports exporting Markdown, HTML, and JSON simultaneously using `--format all` into structured timestamped archives.
 - Scheduled tweet calendar breakdown queries full pending tweet records directly up to 500 entries, preventing older historical rows from truncating pending distribution counts.
 - The project maintains comprehensive test coverage with 110 unit tests (`test_bot.py`) and passes all `flake8` lint checks cleanly.
+- `Pillow==13.0.0` is a required dependency (`meme_generator.py` imports PIL); the project-local `.venv` (Python 3.12.11 via `uv`) installs `requirements.txt` cleanly and runs the full suite green.
+- Fixed pre-existing HEAD failures in v0.38.1: Command Center wording restored in dashboard template, `--format stdout` UTF-8 fallback on Windows consoles, future-relative scheduling test date.

@@ -47,3 +47,7 @@
 *   [x] Multi-Image Composite Infographic Generator & Grid Layout Engine (`meme_generator.py`, `dashboard.py`, Command Center UI).
 *   [x] AI-Driven Smart Layout Auto-Selection & Reasoning Engine (`meme_generator.py`, `dashboard.py`, Command Center UI).
 *   [x] Autonomous Performance Digest Pipeline Refinement & Calendar Visibility Scaling (`dashboard.py`, Command Center UI).
+
+## Phase 5: Autonomous Visual Scheduling (Proposed, unverified — needs shell for tests)
+*   Autonomous multi-panel infographic scheduling with auto-selected visual layouts (store `composite_panels` + resolved `composite_layout` on `scheduled_tweets`, render at dispatch, surface in `/api/schedule` + queue UI).
+*   Verification backlog: CI trio + Edge CDP dual-agent QA once sandbox is repaired.

@@ -21,10 +21,36 @@ import webhook
 
 app = Flask(__name__)
 
+CURRENT_PERSONA = "tactful_engineer"
+CURRENT_THEME = "dark"
+LOG_BUFFER = collections.deque(maxlen=200)
+
+
+class _RingBufferHandler(logging.Handler):
+    def emit(self, record):
+        try:
+            LOG_BUFFER.append(self.format(record))
+        except Exception:
+            pass
+
+
+logging.getLogger().addHandler(_RingBufferHandler())
+
+
+def get_version():
+    """Reads the release version from VERSION.md, falling back to unknown."""
+    try:
+        base = os.path.dirname(os.path.abspath(__file__))
+        with open(os.path.join(base, "VERSION.md"), "r", encoding="utf-8") as f:
+            return f.read().strip()
+    except Exception:
+        return "unknown"
+
 
 def get_db_stats():
     """Fetches statistics from the SQLite database."""
-    stats = {"total_replies": 0, "total_likes": 0, "total_retweets": 0, "recent_replies": []}
+    stats = {"total_replies": 0, "total_likes": 0, "total_retweets": 0, "recent_replies": [],
+             "total_ratings": 0, "approval_rate": 0.0}
     db_path = db.DB_PATH
 
     if not os.path.exists(db_path):
@@ -52,6 +78,20 @@ def get_db_stats():
                 for r in cursor.fetchall()
             ]
 
+            # Community humor approval (used by index hero card)
+            try:
+                cursor.execute(
+                    "SELECT COUNT(*), COALESCE(SUM(CASE WHEN rating > 0 THEN 1 ELSE 0 END), 0) "
+                    "FROM joke_ratings"
+                )
+                rat_row = cursor.fetchone()
+                if rat_row:
+                    total_rat, up = rat_row[0] or 0, rat_row[1] or 0
+                    stats["total_ratings"] = total_rat
+                    stats["approval_rate"] = round((up / total_rat) * 100, 1) if total_rat > 0 else 0.0
+            except sqlite3.Error:
+                pass
+
     except sqlite3.Error as e:
         app.logger.error(f"Database error: {e}")
 
@@ -71,7 +111,7 @@ def index():
         "db_exists": os.path.exists(db.DB_PATH)
     }
 
-    return render_template('index.html', stats=stats, config=config_status)
+    return render_template('index.html', stats=stats, config=config_status, version=get_version())
 
 
 @app.route('/api/split-preview', methods=['POST'])
@@ -113,6 +153,62 @@ def api_stats():
 def api_logs():
     """Returns recent log messages from the in-memory ring buffer."""
     return jsonify({"logs": list(LOG_BUFFER)})
+
+
+@app.route('/api/theme', methods=['GET', 'POST'])
+def api_theme():
+    """Gets or updates the dashboard display theme (light/dark)."""
+    global CURRENT_THEME
+    if request.method == 'POST':
+        data = request.get_json(silent=True) or {}
+        theme = str(data.get("theme", "")).strip().lower()
+        if theme not in ("light", "dark"):
+            return jsonify({"success": False, "error": f"Invalid theme '{theme}'. Choose from: light, dark"}), 400
+        CURRENT_THEME = theme
+        return jsonify({"success": True, "theme": CURRENT_THEME})
+    return jsonify({"theme": CURRENT_THEME})
+
+
+@app.route('/api/persona', methods=['GET', 'POST'])
+def api_persona():
+    """Gets or updates the active content persona."""
+    global CURRENT_PERSONA
+    if request.method == 'POST':
+        data = request.get_json(silent=True) or {}
+        persona = str(data.get("persona", "")).strip().lower()
+        if persona not in joke_generator.PERSONAS:
+            return jsonify({
+                "success": False,
+                "error": f"Invalid persona '{persona}'. Choose from: {list(joke_generator.PERSONAS.keys())}"
+            }), 400
+        CURRENT_PERSONA = persona
+        return jsonify({"success": True, "persona": CURRENT_PERSONA})
+    return jsonify({
+        "current_persona": CURRENT_PERSONA,
+        "personas": list(joke_generator.PERSONAS.keys())
+    })
+
+
+@app.route('/api/ratings', methods=['GET', 'POST'])
+def api_ratings():
+    """Lists humor ratings or records a new up/down vote."""
+    if request.method == 'POST':
+        data = request.get_json(silent=True) or {}
+        content = str(data.get("content", "")).strip()
+        if not content:
+            return jsonify({"success": False, "error": "Content is required."}), 400
+        try:
+            rating = int(data.get("rating"))
+        except (TypeError, ValueError):
+            return jsonify({"success": False, "error": "Rating must be 1 or -1."}), 400
+        if rating not in (1, -1):
+            return jsonify({"success": False, "error": "Rating must be 1 or -1."}), 400
+        notes = str(data.get("notes", "") or "").strip() or None
+        ok = db.record_joke_rating(content, rating, notes)
+        if ok:
+            return jsonify({"success": True, "message": "Rating recorded."})
+        return jsonify({"success": False, "error": "Failed to record rating."}), 500
+    return jsonify({"success": True, "ratings": db.get_joke_ratings(limit=50)})
 
 
 @app.route('/api/test-generate', methods=['POST'])
@@ -565,7 +661,7 @@ def api_schedule():
     all_pending = db.get_scheduled_tweets(status="pending", limit=500)
     for t in all_pending:
         try:
-            date_str = t.get("scheduled_time", "").split(" ")[0]
+            date_str = t.get("scheduled_time", "").replace("T", " ").split(" ")[0]
             dt = time.strptime(date_str, "%Y-%m-%d")
             weekday = day_abbrs[dt.tm_wday]
             calendar_breakdown[weekday] += 1

@@ -67,7 +67,10 @@ def get_pending_due_tweets(now_dt=None, db_path=db.DB_PATH):
             if raw_st <= now_ts:
                 due.append(t)
         elif isinstance(raw_st, str):
-            if raw_st <= now_str:
+            # Normalize ISO-8601 'T' separator to space so datetime-local
+            # values (YYYY-MM-DDTHH:MM) compare correctly against now_str.
+            norm_st = raw_st.strip().replace("T", " ")
+            if norm_st <= now_str:
                 due.append(t)
     return due
 

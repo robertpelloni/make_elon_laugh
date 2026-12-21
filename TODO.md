@@ -66,3 +66,11 @@
 # Future Explorations
 - [ ] Explore Enterprise X webhook endpoints for event-driven tweet triggers.
 - [ ] Autonomous multi-panel infographic scheduling with auto-selected visual layouts.
+
+# Cycle Gap Extraction (2026-12-21 — venv runs, all verified)
+- [x] Verified `scheduler.get_pending_due_tweets` T-normalizes (`scheduler.py:72`); `/api/schedule` calendar also normalizes (`dashboard.py:664`). No miss — CLOSED.
+- [x] Clarified `generate_digest --format both` = markdown+json only by design; `test_bot.py:1202-1206` expects exactly that. No change — CLOSED.
+- [x] Packaging gap (P1): added missing `Pillow==13.0.0` to `requirements.txt`; venv install clean — CLOSED.
+- [x] Fixed 3 pre-existing HEAD test failures: stale `test_index_route` (template now says Command Center per docs), `--format stdout` cp1252 crash on Windows (UTF-8 fallback in `generate_digest.py`), rotted fixed date in `test_schedule_with_media_theme` (now future-relative). Full suite 110/110 green in project `.venv` (Python 3.12.11), `flake8` clean, `bot.py --dry-run` exit 0.
+- [x] Edge QA: dashboard on 127.0.0.1:5001 returned 200 on `/`, `/api/stats`, `/api/schedule`, `/api/digest`, `/api/syndication/metrics`; graceful `/api/shutdown` verified (process exited 0). Muse.ai sweep not run: only a generic Muse chat tab exists, no project thread, no sanctioned post route.
+- [ ] Next: Phase 5 autonomous visual scheduling (ROADMAP) as v0.39.0.

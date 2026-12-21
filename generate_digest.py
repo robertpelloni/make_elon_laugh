@@ -102,7 +102,7 @@ def main(cli_args=None):
         "--format",
         choices=["markdown", "html", "json", "both", "all", "stdout"],
         default="all",
-        help="Export format (default: all)"
+        help="Export format: markdown, html, json, both (= markdown+json), all, stdout (default: all)"
     )
     parser.add_argument(
         "--quiet",
@@ -132,7 +132,16 @@ def main(cli_args=None):
         digest_data = generate_performance_digest(db_path=args.db_path, days=args.days)
 
         if args.format == "stdout":
-            print(export_digest_markdown(digest_data))
+            md_text = export_digest_markdown(digest_data)
+            try:
+                print(md_text)
+            except UnicodeEncodeError:
+                # Windows consoles default to cp1252 and cannot print emoji;
+                # fall back to UTF-8 bytes so the CLI still exits cleanly.
+                out_buffer = getattr(sys.stdout, "buffer", None)
+                if out_buffer is None:
+                    raise
+                out_buffer.write(md_text.encode("utf-8", errors="replace") + b"\n")
             return 0
 
         saved = save_digest_files(

@@ -1,6 +1,9 @@
+import base64
 import random
 import os
 import logging
+
+import meme_generator
 
 try:
     import openai
@@ -67,12 +70,50 @@ TONE_STYLES = {
     }
 }
 
-# Compatibility lists
-STATIC_JOKES = PERSONAS["tactful_engineer"]["jokes"]
-STATIC_FACTS = PERSONAS["tactful_engineer"]["facts"]
+# Curated astrophysics facts (offline fallback pool)
+STATIC_FACTS = [
+    "Neutron stars can spin 600 times per second. 🌀",
+    "A day on Venus is longer than its year. 🪐",
+    "Saturn would float in a big enough bathtub. 🛁🪐",
+    "Light from the Sun takes 8 minutes to reach Earth. ☀️",
+    "There are more stars than grains of sand on Earth. ✨",
+    "A teaspoon of neutron star weighs a billion tons. 🥄",
+    "Jupiter's Great Red Spot is a storm bigger than Earth. 🌀",
+    "Footprints on the Moon last millions of years. 🌕👣",
+    "Black holes slow time near their edge. ⏳🕳️",
+    "Mars has the tallest volcano: Olympus Mons. 🔴⛰️",
+]
+
+# Persona routing: display name + system prompt + content pools
+PERSONAS = {
+    "tactful_engineer": {
+        "display_name": "Tactful Engineer",
+        "joke_system": "You are a tactful, clean engineer who loves space.",
+        "jokes": STATIC_JOKES,
+        "facts": STATIC_FACTS,
+    },
+    "witty_ai": {
+        "display_name": "Witty AI",
+        "joke_system": "You are a witty, playful AI comedian specializing in space.",
+        "jokes": STATIC_JOKES,
+        "facts": STATIC_FACTS,
+    },
+    "deadpan_astronomer": {
+        "display_name": "Deadpan Astronomer",
+        "joke_system": "You are a deadpan astronomer delivering dry space humor.",
+        "jokes": STATIC_JOKES,
+        "facts": STATIC_FACTS,
+    },
+}
 
 
-def fetch_llm_content(context_tweet_text, content_type="joke"):
+def get_persona(persona="tactful_engineer"):
+    """Returns the persona dict, falling back to tactful_engineer."""
+    key = str(persona or "tactful_engineer").strip().lower()
+    return PERSONAS.get(key, PERSONAS["tactful_engineer"])
+
+
+def fetch_llm_content(context_tweet_text, content_type="joke", persona="tactful_engineer"):
     """
     Fetches dynamic content (joke or fact) from an LLM given the context tweet text.
     """
@@ -87,11 +128,13 @@ def fetch_llm_content(context_tweet_text, content_type="joke"):
     try:
         client = openai.OpenAI(api_key=api_key)
 
-        system_msg = (
+        pdata = get_persona(persona)
+        role_hint = (
             "You are a witty, clean comedian specializing in space and engineering."
             if content_type == "joke"
             else "You are a brilliant astrophysicist who loves sharing short, interesting facts about space."
         )
+        system_msg = f"{pdata['joke_system']} {role_hint}"
 
         prompt_task = (
             "Generate one short, very funny joke in response to the context."
@@ -132,16 +175,17 @@ def fetch_llm_content(context_tweet_text, content_type="joke"):
     return None
 
 
-def generate_content(context_tweet_text=None):
+def generate_content(context_tweet_text=None, persona="tactful_engineer"):
     """
     Generates a space or engineering-themed joke or fact.
     Calls an LLM API based on the `context_tweet_text` if configured.
     Falls back to a random joke or fact from the static curated lists.
     """
+    pdata = get_persona(persona)
     content_type = random.choice(["joke", "fact"])
 
     if context_tweet_text:
-        dynamic_content = fetch_llm_content(context_tweet_text, content_type)
+        dynamic_content = fetch_llm_content(context_tweet_text, content_type, persona=persona)
         if dynamic_content:
             return dynamic_content
 
