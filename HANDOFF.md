@@ -194,3 +194,12 @@
 - Secrets hygiene: placeholders + `os.environ.get` + masked output only — no live values in repo files. No vault rotation needed.
 - Gaps: none new — open items remain Enterprise X webhook exploration (TODO Future Explorations) + Muse.ai-side sweep.
 - Resumption: commit + push this HANDOFF entry (trio + live QA green, no version bump — no code changes); next cycle needs Robert's Muse.ai project thread for the external sweep + multi-model steering.
+
+## Cycle Entry - 2026-12-21 (Edge CDP listener leg green, v0.39.1 preserved)
+- Fresh QA server on `127.0.0.1:5004` (5000 held by bobmarks, 5002 stale/down, 5003 used earlier). Slow boot (~2min imports) — readiness via bounded retry probe, not fixed sleeps.
+- Dedicated CDP audit tab via `:9222/json/new` (own tab, closed afterward; no user tabs touched). Attached persistent `Page`/`Runtime`/`Log`/`Network` listeners over raw WebSocket (PowerShell + .NET ClientWebSocket). Transport lessons: never cancel a pending ReceiveAsync (aborts the socket) — use per-iteration quiet timeouts, and never reuse a socket after an idle-break drain; final pattern is one fresh socket per phase (connect → commands → single drain → abort).
+- Telemetry: 147 CDP events across load (navigate + 70s listener window incl. 10s `fetchLogs` poll cycles), full-viewport scroll-bottom, and scroll-top with title/readyState read-back. Result: **0 `Runtime.exceptionThrown`, 0 console errors, 0 `Network.loadingFailed`, 0 HTTP 4xx/5xx** (16 responseReceived all 2xx; 6 `Log.entryAdded` all non-error). Method histogram saved with the run.
+- Raw event log: poured to session TEMP (`mel_cdp_events.jsonl`, 147 lines) for re-analysis; audit script at session TEMP (`mel_cdp_audit.ps1`). Both outside the repo — nothing to commit.
+- Cleanup verified: audit tab closed via `/json/close`, graceful `/api/shutdown` 200, port 5004 refused on re-probe, server process exited 0. No `[QA-AUDIT-TEST]` rows left from this leg (roundtrip row id 81 already soft-cancelled earlier).
+- Muse.ai sweep NOT RUN (blocked) — no project-specific thread, no sanctioned post route. Multi-model debate not driven.
+- Resumption: commit + push this HANDOFF entry (CDP listener leg green, no code changes, no version bump); next cycle needs Robert's Muse.ai project thread.
