@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.39.1] - 2026-12-21
+
+### Fixed
+- **Restored Runtime Diagnostics Logs card (`templates/index.html`)**: the `fetchLogs()` poller referenced `#log-terminal`, but no such element existed — every 10s poll (plus init, persona-change, and refresh triggers) threw `TypeError: Cannot set properties of null` as an uncaught promise rejection, caught live via Edge CDP `Runtime.exceptionThrown`. Restored the card with a live `<pre id="log-terminal">` stream plus Refresh action, and null-guarded `fetchLogs()` defensively.
+- **Test**: `test_index_route` now asserts `id="log-terminal"` is present, locking the surface to the poller.
+- **Verified**: CDP sweep re-run on the fixed build — 0 console errors, 0 exceptions, 0 failed requests across load, scroll, polls, and UI submit paths (111 tests green, `flake8` clean).
+
 ## [0.39.0] - 2026-12-21
 
 ### Added

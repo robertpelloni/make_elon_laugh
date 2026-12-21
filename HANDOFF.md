@@ -8,8 +8,15 @@
 5. **Docs**: `VERSION.md` 0.39.0; `CHANGELOG.md`, `ROADMAP.md` (Phase 5 shipped), `TODO.md`, `MEMORY.md` updated.
 
 ## Next:
-- Edge CDP dual-agent QA sweep on the v0.39.0 dashboard (route crawl + control exercise).
 - Consider Enterprise X webhook trigger exploration (TODO Future Explorations).
+- Muse.ai project-thread sweep still open (no project thread exists; needs Robert in his Muse.ai session).
+
+## Section 4 Dual-Agent E2E QA (completed 2026-12-21, v0.39.0 → v0.39.1):
+- **Edge CDP audit tab** (`Runtime`/`Log`/`Network`/`Page` listeners, own tab, closed afterward): full route manifest crawled live on `127.0.0.1:5002` — `/` (title + readyState verified), 11 GET APIs all 200, `POST /api/meme/composite/recommend-layout` 200 (`side-by-side`), composite PNG download 200 (24,710 bytes, `image/png`), `split-preview` chunking correct (600 chars → 2+2+2), ratings/targets OK.
+- **Control exercise with `[QA-AUDIT-TEST]` payloads**: guard branch (layout set, no panels) → correct alert; happy path (2 panels, `auto`) → `side-by-side` success alert, queue row rendered with 📊 badge, GET read-back matched, test record DELETEd (cleanup verified `true`). Guard-without-time also verified: time validation fires first, as designed.
+- **P0 found & fixed**: 4× `Runtime.exceptionThrown` — `TypeError: Cannot set properties of null (setting 'textContent')` at `fetchLogs`, because `#log-terminal` had no element. Fixed in v0.39.1 (card restored + null guard + `test_index_route` assertion). Re-sweep on fixed build: **0 console errors, 0 exceptions, 0 failed requests, 0 bad statuses across 83 CDP events** (load, scroll, polls, submit paths). 111/111 tests green, `flake8` clean, dry-run exit 0.
+- **Muse.ai sweep: NOT RUN (blocked)** — CDP shows only a generic `https://muse.ai/` page tab, no project-specific chat thread and no sanctioned post route; driving Robert's live browser session is out of bounds. Cross-verification from that side remains open.
+- Housekeeping: ~10 `about:blank` audit tabs leaked in Edge from failed transport probes (harmless, indistinguishable from user blank tabs so left alone); `qa_tmp_cdp/` scratch removed; QA server shut down gracefully.
 
 ## Completed in v0.38.0:
 1. **Digest & Scheduled Tweet Queue Performance Optimization (`dashboard.py`)**:

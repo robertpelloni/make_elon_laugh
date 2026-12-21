@@ -564,6 +564,20 @@
                 <div class="stat-value">{{ stats.total_replies }}</div>
                 <p style="color: #8899a6; font-size: 0.9rem;">Historical replies tracked across all sessions.</p>
             </div>
+        </section>
+
+        <!-- RUNTIME DIAGNOSTICS LOGS -->
+        <section class="card" style="margin-bottom: 1.5rem;">
+            <div class="card-header">
+                <span class="card-title">🖥️ Runtime Diagnostics Logs
+                    <div class="tooltip"><span class="tooltip-icon">?</span>
+                      <span class="tooltiptext">Live server log stream from the in-memory ring buffer, refreshed automatically every 10 seconds.</span>
+                    </div>
+                </span>
+                <button class="btn btn-secondary btn-sm" onclick="fetchLogs()" title="Refresh logs now">Refresh Logs</button>
+            </div>
+            <pre id="log-terminal" style="background: var(--surface-accent); border: 1px solid var(--border-color); border-radius: 8px; padding: 1rem; max-height: 240px; overflow-y: auto; white-space: pre-wrap; font-size: 0.8rem; color: var(--text-main);">Loading logs...</pre>
+        </section>
 
         <!-- WEEKLY PERFORMANCE DIGEST CARD -->
         <section class="card" style="margin-bottom: 1.5rem;">
@@ -844,6 +858,7 @@
 
         async function fetchLogs() {
             const terminal = document.getElementById('log-terminal');
+            if (!terminal) return;
             try {
                 const res = await fetch('/api/logs');
                 const data = await res.json();

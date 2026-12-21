@@ -531,6 +531,8 @@ class TestDashboardAndEndpoints(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Emperor Musk Bot", response.data)
         self.assertIn(b"Command Center", response.data)
+        # The logs poller (fetchLogs) requires its terminal element to exist.
+        self.assertIn(b'id="log-terminal"', response.data)
 
     def test_api_stats_route(self):
         response = self.client.get('/api/stats')
