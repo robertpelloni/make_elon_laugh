@@ -140,3 +140,22 @@
 - Write-path roundtrip with `[QA-AUDIT-TEST]` payload: POST `/api/schedule` (2 panels, `auto`) → id 49, resolved `side-by-side`, GET read-back matched, DELETE ok, re-read confirmed 0 left. `recommend-layout` + `split-preview` returned 200 (probe printed wrong JSON keys; shapes confirmed in `dashboard.py:345-366` and `:117-143`). Graceful `/api/shutdown` verified.
 - Muse.ai sweep NOT RUN (blocked) — no project-specific thread, no sanctioned post route; driving Robert's browser tabs stays out of bounds.
 - Resumption: commit + push this HANDOFF entry; next cycle needs Robert's Muse.ai project thread for the external sweep.
+
+## Cycle Entry - 2026-12-21 (live legs green, QA sweep 5003 re-verified, docs sync)
+- CI trio (verified live, escalated shell, project `.venv` Python 3.12.11): 111/111 unit tests OK (`Ran 111 tests ... OK`), `flake8 --exclude=.venv` exit 0, `bot.py --dry-run` exit 0. System Python 3.15 cannot run the suite (missing `async_lru` for `tweepy.asynchronous`) — `.venv` is the supported path per `DEPLOY.md`.
+- Git sanitization: `main` == `origin/main`, fetch --prune clean, no submodules (no `.gitmodules`); both stale branches (`emperor-musk-bot-…`, `jules-80…`) are merged ancestors of main — nothing stranded, left in place. Untracked staging files (`report.md`, `report-entry-16.md`, `FLEET_CATCHUP_REPORT.staging.md`) left untouched as user property.
+- Live QA on fresh `127.0.0.1:5003`: `/`, `/api/stats`, `/api/schedule`, `/api/digest`, `/api/syndication/metrics`, `/api/logs`, `/api/schedule/optimal-slot`, `/api/targets`, `/api/config`, `/api/syndication`, `/api/webhook` all 200. Parity: single Command Center surface, no Standard/Advanced split.
+- Write-path roundtrip with `[QA-AUDIT-TEST]` payload: POST `/api/schedule` (2 panels, `auto`) → id 59, resolved `side-by-side`; read-back via `?limit=500` matched (default `limit=20` hides newest rows — display scoping, not a bug); DELETE via JSON body `{"id":59}` → success, 0 left pending. `recommend-layout` → `side-by-side` with rationale; `split-preview` 600 chars → 2 twitter chunks. Graceful `/api/shutdown` verified (port closed, jobs cleaned).
+- Edge CDP `:9222` reachable (37 tabs): 2 stale 5002 Command Center tabs, ~20 `about:blank` audit leftovers, 1 generic `https://muse.ai/` tab (no project thread). No tabs closed, no console-error telemetry this pass (direct HTTP, not CDP listener attach).
+- Muse.ai sweep NOT RUN (blocked) — no project-specific thread, no sanctioned post route; multi-model debate not driven. Needs Robert's Muse.ai project thread.
+- Secrets hygiene: `.env.example` placeholders only, webhook URL/secret masked on GET, no live values in repo files.
+- Gaps: none new — open items remain Enterprise X webhook exploration (TODO Future Explorations) + Muse.ai-side sweep.
+
+## Cycle Entry - 2026-12-21 (file-only, shell down, no code changes)
+- Verified by direct reads: `VERSION.md` 0.39.1, `requirements.txt` has `Pillow==13.0.0`, `.env.example` placeholders only, `dashboard.py` `/api/shutdown` present, `templates/index.html` `#log-terminal` + `fetchLogs()` null guard + tooltips on key controls, one Command Center surface with no Advanced/Standard split, `scheduler.get_pending_due_tweets` T-normalizes, `.gitignore` only build/cache ignores, no `.gitmodules` (no submodules).
+- Secrets hygiene (reported, file search): placeholders + `os.environ.get` + masked output only — no live values in repo files.
+- Edge CDP `:9222/json/list` (verified via fetch): reachable; 2 stale 5002 Command Center tabs + ~17 `about:blank` leftovers + 1 generic `https://muse.ai/` tab titled `Muse` (no project thread); live fetch `http://127.0.0.1:5002/` refused — server down, tabs are leftovers. Driving Robert's tabs stays out of bounds.
+- Muse.ai sweep: NOT RUN (blocked) — no project-specific chat tab, no sanctioned post route; multi-model debate not driven.
+- Blocker: `muse.powershell` fails (`windows_elevated setup_required`, do-not-retry), so no git ops, tests, lint, dry-run, live server, Edge attach, commits, or pushes. No version bump this cycle.
+- Gaps: none new — open items remain Enterprise X webhook exploration + Muse.ai-side sweep.
+- Resumption: repair shell, run CI trio + Edge CDP sweep on live server; do not commit this HANDOFF-only pass as a version bump.
