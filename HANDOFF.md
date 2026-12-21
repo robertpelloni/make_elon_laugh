@@ -1,4 +1,15 @@
-# Session Handoff - Release v0.38.0
+# Session Handoff - Release v0.39.0
+
+## Completed in v0.39.0 (Phase 5: Autonomous Visual Scheduling):
+1. **`scheduled_tweets` composite payload (`db.py`)**: new `composite_panels` (JSON) + `composite_layout` columns with auto-migration; `schedule_tweet()` persists both; `get_scheduled_tweets()` parses panels JSON and returns both fields.
+2. **Enqueue + dispatch (`scheduler.py`)**: `enqueue_scheduled_tweet()` accepts `composite_panels` (list of `{title, text}` or plain strings incl. `Title: text` lines, max 4) + `composite_layout` (`grid`/`side-by-side`/`auto`); `auto` resolves now via `recommend_infographic_layout()` and stores the resolved layout. `process_due_tweets()` renders the composite at dispatch alongside the meme card.
+3. **Dashboard + Command Center (`dashboard.py`, `templates/index.html`)**: `/api/schedule` POST/GET roundtrip both fields; queue form adds infographic layout selector + panels textarea with max-4 and layout-without-panels guards; queue table adds 📊 layout xN badge column with panel tooltip.
+4. **Verification**: 111/111 unit tests green (new `test_autonomous_visual_scheduling`), `flake8` clean on root Python files, `bot.py --dry-run` exit 0.
+5. **Docs**: `VERSION.md` 0.39.0; `CHANGELOG.md`, `ROADMAP.md` (Phase 5 shipped), `TODO.md`, `MEMORY.md` updated.
+
+## Next:
+- Edge CDP dual-agent QA sweep on the v0.39.0 dashboard (route crawl + control exercise).
+- Consider Enterprise X webhook trigger exploration (TODO Future Explorations).
 
 ## Completed in v0.38.0:
 1. **Digest & Scheduled Tweet Queue Performance Optimization (`dashboard.py`)**:

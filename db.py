@@ -61,17 +61,23 @@ def init_db(db_path=DB_PATH):
                     persona TEXT DEFAULT 'tactful_engineer',
                     status TEXT DEFAULT 'pending', -- pending, sent, cancelled
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                    media_theme TEXT DEFAULT NULL
+                    media_theme TEXT DEFAULT NULL,
+                    composite_panels TEXT DEFAULT NULL,
+                    composite_layout TEXT DEFAULT NULL
                 )
             ''')
 
-            # Migration: Ensure account_handle and media_theme columns exist on scheduled_tweets
+            # Migration: Ensure account_handle, media_theme, composite columns exist on scheduled_tweets
             cursor.execute("PRAGMA table_info(scheduled_tweets)")
             sched_cols = [row[1] for row in cursor.fetchall()]
             if 'account_handle' not in sched_cols:
                 cursor.execute("ALTER TABLE scheduled_tweets ADD COLUMN account_handle TEXT DEFAULT '@make_elon_laugh'")
             if 'media_theme' not in sched_cols:
                 cursor.execute("ALTER TABLE scheduled_tweets ADD COLUMN media_theme TEXT DEFAULT NULL")
+            if 'composite_panels' not in sched_cols:
+                cursor.execute("ALTER TABLE scheduled_tweets ADD COLUMN composite_panels TEXT DEFAULT NULL")
+            if 'composite_layout' not in sched_cols:
+                cursor.execute("ALTER TABLE scheduled_tweets ADD COLUMN composite_layout TEXT DEFAULT NULL")
 
             # Table for cross-platform syndicated posts (Mastodon, Bluesky)
             cursor.execute('''
@@ -214,25 +220,41 @@ def get_joke_ratings(limit=10, db_path=DB_PATH):
 
 
 def schedule_tweet(content, scheduled_time, persona="tactful_engineer", db_path=DB_PATH,
-                   account_handle="@make_elon_laugh", media_theme=None):
+                   account_handle="@make_elon_laugh", media_theme=None,
+                   composite_panels=None, composite_layout=None):
     """
-    Enqueues a tweet/joke for automated future posting with optional target account routing
-    and visual meme card media theme.
+    Enqueues a tweet/joke for automated future posting with optional target account routing,
+    visual meme card media theme, and autonomous multi-panel composite infographic payload.
+    composite_panels: list of {title, text} dicts (or plain strings); stored as JSON.
+    composite_layout: resolved 'grid' | 'side-by-side' (or None when no infographic).
     """
+    import json as _json
     try:
         clean_media = media_theme.strip().lower() if (media_theme and str(media_theme).strip()) else None
+        panels_json = None
+        if composite_panels is not None:
+            try:
+                panels_json = _json.dumps(composite_panels)
+            except (TypeError, ValueError):
+                panels_json = None
+        clean_layout = None
+        if composite_layout and str(composite_layout).strip().lower() in ("grid", "side-by-side"):
+            clean_layout = str(composite_layout).strip().lower()
         with get_db_connection(db_path) as conn:
             cursor = conn.cursor()
             sql = (
                 "INSERT INTO scheduled_tweets "
-                "(content, scheduled_time, persona, status, account_handle, media_theme) "
-                "VALUES (?, ?, ?, 'pending', ?, ?)"
+                "(content, scheduled_time, persona, status, account_handle, media_theme, "
+                "composite_panels, composite_layout) "
+                "VALUES (?, ?, ?, 'pending', ?, ?, ?, ?)"
             )
             try:
-                cursor.execute(sql, (content.strip(), scheduled_time, persona, account_handle.strip(), clean_media))
+                cursor.execute(sql, (content.strip(), scheduled_time, persona, account_handle.strip(),
+                                     clean_media, panels_json, clean_layout))
             except sqlite3.OperationalError:
                 init_db(db_path)
-                cursor.execute(sql, (content.strip(), scheduled_time, persona, account_handle.strip(), clean_media))
+                cursor.execute(sql, (content.strip(), scheduled_time, persona, account_handle.strip(),
+                                     clean_media, panels_json, clean_layout))
             conn.commit()
             return cursor.lastrowid
     except sqlite3.Error as e:
@@ -246,7 +268,8 @@ def get_scheduled_tweets(status=None, account_handle=None, limit=20, db_path=DB_
         with get_db_connection(db_path) as conn:
             cursor = conn.cursor()
             try:
-                query = ("SELECT id, content, scheduled_time, persona, status, created_at, account_handle, media_theme "
+                query = ("SELECT id, content, scheduled_time, persona, status, created_at, "
+                         "account_handle, media_theme, composite_panels, composite_layout "
                          "FROM scheduled_tweets")
                 params = []
                 conditions = []
@@ -272,19 +295,31 @@ def get_scheduled_tweets(status=None, account_handle=None, limit=20, db_path=DB_
                 init_db(db_path)
                 return []
 
-            return [
-                {
-                    "id": r[0],
-                    "content": r[1],
-                    "scheduled_time": r[2],
-                    "persona": r[3],
-                    "status": r[4],
-                    "created_at": r[5],
-                    "account_handle": r[6] if len(r) > 6 and r[6] else "@make_elon_laugh",
-                    "media_theme": r[7] if len(r) > 7 and r[7] else None
-                }
-                for r in cursor.fetchall()
-            ]
+            rows = cursor.fetchall()
+            out = []
+            for r in rows:
+                panels = None
+                if len(r) > 8 and r[8]:
+                    try:
+                        import json as _json2
+                        panels = _json2.loads(r[8])
+                    except (TypeError, ValueError):
+                        panels = None
+                out.append(
+                    {
+                        "id": r[0],
+                        "content": r[1],
+                        "scheduled_time": r[2],
+                        "persona": r[3],
+                        "status": r[4],
+                        "created_at": r[5],
+                        "account_handle": r[6] if len(r) > 6 and r[6] else "@make_elon_laugh",
+                        "media_theme": r[7] if len(r) > 7 and r[7] else None,
+                        "composite_panels": panels,
+                        "composite_layout": r[9] if len(r) > 9 and r[9] else None,
+                    }
+                )
+            return out
     except sqlite3.Error as e:
         logger.error(f"Database error fetching scheduled tweets: {e}")
         return []

@@ -2185,6 +2185,104 @@ class TestSyndication(unittest.TestCase):
             self.assertEqual(data_auto["layout"], "grid")
             self.assertIn("recommendation", data_auto)
 
+    def test_autonomous_visual_scheduling(self):
+        """Tests autonomous multi-panel infographic scheduling with auto layout resolution."""
+        from datetime import datetime, timedelta, timezone
+        future_time = (datetime.now(timezone.utc) + timedelta(days=30)).strftime("%Y-%m-%d %H:%M:%S")
+        test_db = f"test_visual_sched_{int(time.time() * 1000)}.db"
+        try:
+            db.init_db(test_db)
+
+            # 1. Enqueue with auto layout: 4 concise panels -> grid
+            tid = scheduler.enqueue_scheduled_tweet(
+                "Orbital briefing dispatch",
+                future_time,
+                persona="tactful_engineer",
+                account_handle="@make_elon_laugh",
+                media_theme="dark",
+                composite_panels=[
+                    {"title": "Drag", "text": "Short one"},
+                    {"title": "Boost", "text": "Short two"},
+                    {"title": "Relay", "text": "Short three"},
+                    {"title": "Shield", "text": "Short four"},
+                ],
+                composite_layout="auto",
+                db_path=test_db,
+            )
+            self.assertIsNotNone(tid)
+            saved = next(t for t in db.get_scheduled_tweets(limit=10, db_path=test_db) if t["id"] == tid)
+            self.assertEqual(saved["composite_layout"], "grid")
+            self.assertEqual(len(saved["composite_panels"]), 4)
+
+            # 2. Two dense panels -> side-by-side via auto
+            tid2 = scheduler.enqueue_scheduled_tweet(
+                "Deep dive dispatch",
+                future_time,
+                composite_panels=["A" * 150, "B" * 150],
+                composite_layout="auto",
+                db_path=test_db,
+            )
+            saved2 = next(t for t in db.get_scheduled_tweets(limit=10, db_path=test_db) if t["id"] == tid2)
+            self.assertEqual(saved2["composite_layout"], "side-by-side")
+
+            # 3. Invalid layout / too many panels rejected
+            with self.assertRaises(ValueError):
+                scheduler.enqueue_scheduled_tweet(
+                    "Bad layout", future_time, composite_panels=["x"], composite_layout="circle",
+                    db_path=test_db,
+                )
+            with self.assertRaises(ValueError):
+                scheduler.enqueue_scheduled_tweet(
+                    "Too many", future_time, composite_panels=["1", "2", "3", "4", "5"],
+                    db_path=test_db,
+                )
+
+            # 4. Dispatch renders composite + marks sent
+            due_id = scheduler.enqueue_scheduled_tweet(
+                "Due visual dispatch",
+                "2020-01-01 00:00:00",
+                media_theme="solar",
+                composite_panels=[
+                    {"title": "P1", "text": "First"},
+                    {"title": "P2", "text": "Second"},
+                ],
+                composite_layout="side-by-side",
+                db_path=test_db,
+            )
+            processed = scheduler.process_due_tweets(dry_run=True, db_path=test_db)
+            self.assertGreaterEqual(processed, 1)
+            sent = [t for t in db.get_scheduled_tweets(status="sent", db_path=test_db) if t["id"] == due_id]
+            self.assertEqual(len(sent), 1)
+            self.assertEqual(sent[0]["composite_layout"], "side-by-side")
+
+            # 5. Dashboard API roundtrip surfaces panels + resolved layout
+            with dashboard.app.test_client() as client:
+                res = client.post("/api/schedule", json={
+                    "content": "API visual dispatch",
+                    "scheduled_time": future_time,
+                    "persona": "witty_ai",
+                    "account_handle": "@space_astronomy",
+                    "media_theme": "clean",
+                    "composite_panels": ["Alpha: brief one", "Beta: brief two"],
+                    "composite_layout": "auto",
+                })
+                self.assertEqual(res.status_code, 200)
+                data = res.get_json()
+                self.assertTrue(data["success"])
+                self.assertEqual(data.get("composite_layout"), "side-by-side")
+                self.assertEqual(len(data.get("composite_panels") or []), 2)
+
+                res_bad = client.post("/api/schedule", json={
+                    "content": "API bad visual",
+                    "scheduled_time": future_time,
+                    "composite_panels": ["only one"],
+                    "composite_layout": "triangle",
+                })
+                self.assertEqual(res_bad.status_code, 400)
+        finally:
+            if os.path.exists(test_db):
+                os.remove(test_db)
+
 
 if __name__ == "__main__":
     unittest.main()

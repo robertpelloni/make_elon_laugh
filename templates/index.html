@@ -510,6 +510,15 @@
                     </select>
                     <span class="tooltip-marker" data-tooltip="Automatically generates and attaches a stylized Pillow infographic meme card image in the selected aesthetic upon dispatch.">?</span>
                 </div>
+                <div style="display: flex; align-items: center; gap: 0.3rem;">
+                    <select id="sched-composite-layout" style="padding: 0.5rem 0.6rem; font-size: 0.85rem; border-radius: 6px; border: 1px solid var(--border-color); background: var(--surface); color: var(--text-main);">
+                        <option value="" selected>📊 No Infographic</option>
+                        <option value="auto">🤖 Auto-Detect Infographic Layout</option>
+                        <option value="grid">🔲 2x2 Grid Infographic (4 panels)</option>
+                        <option value="side-by-side">↔️ Side-by-Side Infographic (2 panels)</option>
+                    </select>
+                    <span class="tooltip-marker" data-tooltip="Autonomous visual scheduling: panels below render into a multi-image composite infographic at dispatch. Auto resolves grid vs side-by-side from panel count and text density.">?</span>
+                </div>
                 <button type="button" class="btn btn-secondary" onclick="suggestOptimalSlot()" title="Suggest high-engagement peak audience window" style="white-space: nowrap; font-size: 0.85rem; padding: 0.6rem 0.9rem;">
                     ⚡ Suggest Peak Slot <span class="tooltip-marker" data-tooltip="Calculates optimal UTC window (09:00, 13:00, 17:00, 21:00) based on global space and tech audience engagement patterns.">?</span>
                 </button>
@@ -518,6 +527,9 @@
                 </button>
             </div>
             <div id="optimal-slot-banner" style="display: none; font-size: 0.8rem; color: var(--accent); margin-bottom: 1rem; background: rgba(56, 189, 248, 0.08); padding: 6px 12px; border-radius: 6px; border-left: 3px solid var(--accent);"></div>
+            <div style="width: 100%; margin-bottom: 0.5rem;">
+                <textarea id="sched-composite-panels" rows="2" placeholder="Infographic panels (optional, one per line — e.g. 'Orbital Drag: satellites need boosts' — max 4). Leave empty for text-only tweet." style="width: 100%; padding: 0.5rem 0.6rem; font-size: 0.85rem; border-radius: 6px; border: 1px solid var(--border-color); background: var(--surface); color: var(--text-main);"></textarea>
+            </div>
 
             <div style="overflow-x: auto;">
                 <table id="sched-table">
@@ -527,6 +539,7 @@
                             <th>Account</th>
                             <th>Content</th>
                             <th>Media Card</th>
+                            <th>Infographic</th>
                             <th>Scheduled Time (UTC)</th>
                             <th>Persona</th>
                             <th>Status</th>
@@ -534,7 +547,7 @@
                         </tr>
                     </thead>
                     <tbody id="sched-tbody">
-                        <tr><td colspan="8" style="text-align: center; color: var(--text-muted); font-style: italic;">Loading queue...</td></tr>
+                        <tr><td colspan="9" style="text-align: center; color: var(--text-muted); font-style: italic;">Loading queue...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -1292,7 +1305,7 @@
                 }
 
                 if (list.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-muted); font-style: italic;">No scheduled tweets in queue.</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; color: var(--text-muted); font-style: italic;">No scheduled tweets in queue.</td></tr>';
                     return;
                 }
                 function escapeHtml(str) {
@@ -1306,6 +1319,9 @@
                         <td style="max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${escapeHtml(t.content)}">${escapeHtml(t.content)}</td>
                         <td>
                             ${t.media_theme ? `<span class="status-badge info" style="font-size: 0.75rem;" title="Visual meme card attached">🖼️ ${escapeHtml(t.media_theme)}</span>` : '<span style="color: var(--text-muted); font-size: 0.75rem;">None</span>'}
+                        </td>
+                        <td>
+                            ${(t.composite_panels && t.composite_panels.length) ? `<span class="status-badge ok" style="font-size: 0.75rem;" title="${escapeHtml((t.composite_panels || []).map(p => (p && p.title ? p.title + ': ' : '') + (p && p.text ? p.text : p)).join(' | '))}">📊 ${escapeHtml(t.composite_layout || 'auto')} x${t.composite_panels.length}</span>` : '<span style="color: var(--text-muted); font-size: 0.75rem;">None</span>'}
                         </td>
                         <td>${escapeHtml(String(t.scheduled_time))}</td>
                         <td><span class="status-badge ok" style="font-size: 0.75rem;">${escapeHtml(t.persona)}</span></td>
@@ -1359,6 +1375,19 @@
             const accountHandle = (document.getElementById('sched-account') ? document.getElementById('sched-account').value : '@make_elon_laugh');
             const mediaThemeEl = document.getElementById('sched-media-theme');
             const mediaTheme = (mediaThemeEl && mediaThemeEl.value) ? mediaThemeEl.value : null;
+            const compositeLayoutEl = document.getElementById('sched-composite-layout');
+            const compositeLayout = (compositeLayoutEl && compositeLayoutEl.value) ? compositeLayoutEl.value : null;
+            const panelsEl = document.getElementById('sched-composite-panels');
+            const rawPanels = (panelsEl && panelsEl.value ? panelsEl.value : '').split('\n').map(s => s.trim()).filter(Boolean);
+            const compositePanels = rawPanels.length ? rawPanels : null;
+            if (compositePanels && compositePanels.length > 4) {
+                alert("A maximum of 4 infographic panels is supported.");
+                return;
+            }
+            if (compositeLayout && !compositePanels) {
+                alert("Add at least one infographic panel line, or set layout back to No Infographic.");
+                return;
+            }
 
             try {
                 const res = await fetch('/api/schedule', {
@@ -1369,14 +1398,18 @@
                         scheduled_time: formattedTime,
                         persona: persona,
                         account_handle: accountHandle,
-                        media_theme: mediaTheme
+                        media_theme: mediaTheme,
+                        composite_panels: compositePanels,
+                        composite_layout: compositeLayout
                     })
                 });
                 const data = await res.json();
                 if (data.success) {
                     contentInput.value = '';
+                    if (panelsEl) panelsEl.value = '';
+                    if (compositeLayoutEl) compositeLayoutEl.value = '';
                     fetchScheduledTweets();
-                    alert("Tweet queued successfully!");
+                    alert(data.composite_layout ? `Tweet queued with ${data.composite_layout} infographic!` : "Tweet queued successfully!");
                 } else {
                     alert("Failed to schedule: " + (data.error || "Unknown error"));
                 }

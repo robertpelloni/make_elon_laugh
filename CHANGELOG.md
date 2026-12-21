@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.39.0] - 2026-12-21
+
+### Added
+- **Autonomous multi-panel infographic scheduling with auto-selected visual layouts (`db.py`, `scheduler.py`, `dashboard.py`, Command Center UI)**:
+  - `scheduled_tweets` gains `composite_panels` (JSON) + `composite_layout` columns with auto-migration.
+  - `enqueue_scheduled_tweet` accepts `composite_panels` (list of `{title, text}` or plain strings, max 4) and `composite_layout` (`grid`/`side-by-side`/`auto`); `auto` resolves now via `recommend_infographic_layout()` and stores the resolved layout.
+  - `process_due_tweets` renders the composite infographic at dispatch (`create_composite_infographic`) alongside the single meme card, logging byte size and layout.
+  - `/api/schedule` POST accepts `composite_panels` + `composite_layout`, returns stored panels and resolved layout; GET rows now surface both fields.
+  - Command Center queue form adds infographic layout selector (None/Auto/Grid/Side-by-side) plus a panels textarea (one per line, `Title: text`), validates max 4 and layout-without-panels, and shows a 📊 layout xN badge column with panel tooltip.
+- **Test**: new `test_autonomous_visual_scheduling` covering persistence, auto grid vs side-by-side resolution, invalid layout/count rejection, dispatch rendering, and dashboard API roundtrip (111 tests passing, `flake8` clean).
+
 ## [0.38.1] - 2026-12-21
 
 ### Fixed

@@ -65,7 +65,11 @@
 
 # Future Explorations
 - [ ] Explore Enterprise X webhook endpoints for event-driven tweet triggers.
-- [ ] Autonomous multi-panel infographic scheduling with auto-selected visual layouts.
+
+# Shipped v0.39.0 (2026-12-21)
+- [x] Autonomous multi-panel infographic scheduling with auto-selected visual layouts (`db.py`, `scheduler.py`, `dashboard.py`, Command Center UI).
+- [x] CI trio green: 111/111 unit tests, flake8 clean, `bot.py --dry-run` exit 0.
+- [ ] Edge CDP dual-agent QA sweep.
 
 # Cycle Gap Extraction (2026-12-21 — venv runs, all verified)
 - [x] Verified `scheduler.get_pending_due_tweets` T-normalizes (`scheduler.py:72`); `/api/schedule` calendar also normalizes (`dashboard.py:664`). No miss — CLOSED.

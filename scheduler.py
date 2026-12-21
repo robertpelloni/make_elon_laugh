@@ -15,13 +15,52 @@ logger = logging.getLogger(__name__)
 
 SUPPORTED_ACCOUNTS = ["@make_elon_laugh", "@space_astronomy"]
 SUPPORTED_MEDIA_THEMES = ["dark", "cyberpunk", "solar", "clean"]
+SUPPORTED_COMPOSITE_LAYOUTS = ["grid", "side-by-side", "auto"]
+
+
+def _normalize_composite_panels(composite_panels):
+    """Normalizes composite panels into a list of {title, text} dicts; returns None when empty."""
+    if composite_panels is None:
+        return None
+    if isinstance(composite_panels, str):
+        lines = [ln.strip() for ln in composite_panels.splitlines() if ln.strip()]
+        composite_panels = lines
+    if not isinstance(composite_panels, list):
+        raise ValueError("composite_panels must be a list of {title, text} objects or plain strings.")
+    normalized = []
+    for p in composite_panels:
+        if isinstance(p, dict):
+            title = str(p.get("title") or "Observation").strip() or "Observation"
+            text = str(p.get("text") or "").strip()
+            if not text:
+                continue
+            normalized.append({"title": title, "text": text})
+        elif isinstance(p, str) and p.strip():
+            item = p.strip()
+            if ":" in item:
+                head, _, tail = item.partition(":")
+                if head.strip() and tail.strip():
+                    normalized.append({"title": head.strip(), "text": tail.strip()})
+                    continue
+            normalized.append({"title": "Observation", "text": item})
+        else:
+            raise ValueError("Each composite panel must be a {title, text} object or a non-empty string.")
+    if not normalized:
+        return None
+    if len(normalized) > 4:
+        raise ValueError("A maximum of 4 composite panels is supported (grid is 2x2).")
+    return normalized
 
 
 def enqueue_scheduled_tweet(content, scheduled_time, persona="tactful_engineer",
-                            account_handle="@make_elon_laugh", media_theme=None, db_path=db.DB_PATH):
+                            account_handle="@make_elon_laugh", media_theme=None, db_path=db.DB_PATH,
+                            composite_panels=None, composite_layout=None):
     """
     Enqueues a new tweet to be posted at scheduled_time (ISO 8601 string or YYYY-MM-DD HH:MM:SS)
-    attributed to a specific account profile and optional visual meme card theme.
+    attributed to a specific account profile, optional visual meme card theme, and optional
+    autonomous multi-panel composite infographic payload. When panels are supplied with
+    layout 'auto' (or omitted), the optimal layout is resolved now via
+    meme_generator.recommend_infographic_layout() and stored alongside the panels.
     """
     if not content or not str(content).strip():
         raise ValueError("Content cannot be empty.")
@@ -44,8 +83,23 @@ def enqueue_scheduled_tweet(content, scheduled_time, persona="tactful_engineer",
         else:
             raise ValueError(f"Invalid media_theme '{media_theme}'. Choose from: {SUPPORTED_MEDIA_THEMES}")
 
+    # Validate + normalize autonomous composite infographic payload
+    clean_panels = _normalize_composite_panels(composite_panels)
+    clean_layout = None
+    if clean_panels:
+        requested = str(composite_layout or "auto").strip().lower()
+        if requested not in SUPPORTED_COMPOSITE_LAYOUTS:
+            raise ValueError(
+                f"Invalid composite_layout '{composite_layout}'. Choose from: {SUPPORTED_COMPOSITE_LAYOUTS}"
+            )
+        if requested == "auto":
+            clean_layout = meme_generator.recommend_infographic_layout(panels=clean_panels)["layout"]
+        else:
+            clean_layout = requested
+
     return db.schedule_tweet(content, scheduled_time, persona=persona,
-                             account_handle=account_handle, media_theme=clean_media, db_path=db_path)
+                             account_handle=account_handle, media_theme=clean_media, db_path=db_path,
+                             composite_panels=clean_panels, composite_layout=clean_layout)
 
 
 def get_pending_due_tweets(now_dt=None, db_path=db.DB_PATH):
@@ -86,7 +140,11 @@ def process_due_tweets(dry_run=True, db_path=db.DB_PATH):
         mode_label = "DRY-RUN" if dry_run else "LIVE"
         acc = tweet.get("account_handle", "@make_elon_laugh")
         media_theme = tweet.get("media_theme")
+        composite_panels = tweet.get("composite_panels")
+        composite_layout = tweet.get("composite_layout") or ("auto" if composite_panels else None)
         media_info = f" [Attached Meme: {media_theme}]" if media_theme else ""
+        if composite_panels:
+            media_info += f" [Composite Infographic: {composite_layout} x{len(composite_panels)}]"
         logger.info(
             f"[{mode_label}][Account: {acc}]{media_info} "
             f"Triggering scheduled tweet ID {tweet['id']}: {tweet['content']}"
@@ -102,6 +160,22 @@ def process_due_tweets(dry_run=True, db_path=db.DB_PATH):
                 )
             except Exception as meme_err:
                 logger.warning(f"Failed to generate meme card for scheduled tweet {tweet['id']}: {meme_err}")
+
+        # Render autonomous multi-panel composite infographic at dispatch
+        if composite_panels:
+            try:
+                composite_bytes = meme_generator.create_composite_infographic(
+                    panels=composite_panels,
+                    title=tweet.get("content", "Cosmic Infographic Dispatch")[:80],
+                    theme=media_theme or "dark",
+                    layout=composite_layout or "auto",
+                )
+                logger.info(
+                    f"Rendered {len(composite_bytes)} bytes composite infographic "
+                    f"({composite_layout} x{len(composite_panels)}) for tweet ID {tweet['id']}."
+                )
+            except Exception as comp_err:
+                logger.warning(f"Failed to render composite infographic for scheduled tweet {tweet['id']}: {comp_err}")
 
         # In a real environment, this sends through Tweepy or mocks it
         db.update_scheduled_tweet_status(tweet["id"], "sent", db_path=db_path)
