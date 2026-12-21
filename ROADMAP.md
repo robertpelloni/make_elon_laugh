@@ -48,6 +48,7 @@
 *   [x] AI-Driven Smart Layout Auto-Selection & Reasoning Engine (`meme_generator.py`, `dashboard.py`, Command Center UI).
 *   [x] Autonomous Performance Digest Pipeline Refinement & Calendar Visibility Scaling (`dashboard.py`, Command Center UI).
 
-## Phase 5: Autonomous Visual Scheduling (Shipped v0.39.0)
+## Phase 5: Autonomous Visual Scheduling (Shipped v0.39.0) + P0 Hardening (Shipped v0.39.1)
 *   [x] Autonomous multi-panel infographic scheduling with auto-selected visual layouts (store `composite_panels` + resolved `composite_layout` on `scheduled_tweets`, render at dispatch, surface in `/api/schedule` + queue UI).
-*   Verification backlog: Edge CDP dual-agent QA sweep (CI trio green: 111/111 tests, flake8 clean, dry-run exit 0).
+*   [x] P0 hardening in v0.39.1: restored Runtime Diagnostics Logs card (`#log-terminal`) + null-guarded `fetchLogs()` poller + `test_index_route` lock; CDP re-sweep green (0 console errors, 0 exceptions, 0 failed requests).
+*   Verification backlog (local legs green 2026-12-21: live 5003 sweep all-200 + QA-row cleanup + graceful shutdown; CI trio verified green: 111/111 tests, flake8 clean, dry-run exit 0); Muse.ai sweep needs Robert's project thread.
