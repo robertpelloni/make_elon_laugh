@@ -203,3 +203,31 @@
 - Cleanup verified: audit tab closed via `/json/close`, graceful `/api/shutdown` 200, port 5004 refused on re-probe, server process exited 0. No `[QA-AUDIT-TEST]` rows left from this leg (roundtrip row id 81 already soft-cancelled earlier).
 - Muse.ai sweep NOT RUN (blocked) — no project-specific thread, no sanctioned post route. Multi-model debate not driven.
 - Resumption: commit + push this HANDOFF entry (CDP listener leg green, no code changes, no version bump); next cycle needs Robert's Muse.ai project thread.
+
+## Cycle Entry - 2026-12-22 (file-only + CDP fetch, shell down, v0.39.1 preserved)
+- Verified by direct reads: VERSION.md 0.39.1 matches CHANGELOG/MEMORY/DEPLOY; dashboard.py 26 routes; index.html log-terminal + fetchLogs null guard; one Command Center surface; scheduler T-normalizes; Pillow==13.0.0 present; .env.example placeholders only; .gitignore build/cache only.
+- Secrets hygiene: placeholders + os.environ.get + masked output only. No vault rotation needed.
+- Edge CDP :9222/json/list via fetch: 2 stale 5002 Command Center tabs + about:blank leftovers + 1 generic Muse tab (no project thread); live 5002 refused, 5000 is bobmarks. No tabs closed.
+- Muse.ai sweep NOT RUN (blocked); multi-model debate not driven.
+- Blocker: muse.powershell windows_elevated setup_required, so no git/test/lint/server/commit/push. No version bump.
+- Gaps: none new. Open: Enterprise X webhook exploration + Muse.ai-side sweep.
+- Resumption: repair shell, run CI trio + Edge CDP sweep; do not commit HANDOFF-only pass as version bump.
+
+## Cycle Entry - 2026-12-22 (file-only + CDP/live fetch, shell down, v0.39.1 preserved)
+- Verified by direct reads: `VERSION.md` 0.39.1; `get_version()` canonical (`dashboard.py:40-44`); 25 API routes + `/` = 26 total (`dashboard.py:117-1011`); `#log-terminal` present (`templates/index.html:579`) + `fetchLogs()` null-guarded (`:859-861`); one Command Center surface, no Standard/Advanced split (search hitless); `scheduler.get_pending_due_tweets` T-normalizes (`scheduler.py:124-126`); `--format both` = markdown+json by design (`generate_digest.py:44,62,105` help text); `Pillow==13.0.0` in `requirements.txt`; `.env.example` placeholders only; `.gitignore` build/cache ignores only.
+- Secrets hygiene (file search): placeholders + `os.environ.get` + masked output only — no live values in files read. No vault rotation needed.
+- Liveness (verified via fetch, no shell): Edge CDP `:9222/json/list` reachable (200, first page of targets: `about:blank`, `127.0.0.1:5222` frontend, `localhost:4176` DANCE controller, `127.0.0.1:5199` LiquidGov x2, `127.0.0.1:8888` Assistant; full list truncated at fetch cap — no tabs closed, no project-thread confirmation this pass); `http://127.0.0.1:5000/` returns 200 but body is bobmarks v1.7.8, not this dashboard — port 5000 held by another project, this dashboard down.
+- Muse.ai sweep: NOT RUN (blocked) — no project-specific chat thread confirmed, no sanctioned post route; multi-model debate not driven. Driving Robert's browser tabs stays out of bounds.
+- Blocker: `muse.powershell` fails (`windows_elevated setup_required`, do-not-retry per tool result), so no git ops, tests, lint, dry-run, live server, Edge attach, commits, or pushes. No version bump this cycle.
+- Gaps: none new — open items remain Enterprise X webhook exploration (TODO Future Explorations) + Muse.ai-side sweep.
+- Resumption: repair shell, run CI trio + Edge CDP sweep on live server; do not commit this HANDOFF-only pass as a version bump.
+
+## Cycle Entry - 2026-12-22 (CI trio + live QA sweep green, v0.39.1 preserved)
+- CI trio (verified live, escalated shell, project `.venv`): unit tests exit 0 (earlier exit-1 was a `Select-Object` pipe artifact, corrected with `$LASTEXITCODE`), `flake8 --exclude=.venv` exit 0, `bot.py --dry-run` exit 0 (3 processed, 3 replies, 0 skips/errors).
+- Git sanitization: fetch --prune clean, `main` == `origin/main` (`7f2eb1d`); stale branches (`emperor-musk-bot-19…`, `jules-80…`) already merged ancestors, left in place; no submodules (no `.gitmodules`); untracked staging files (`report.md`, `report-entry-16.md`, `FLEET_CATCHUP_REPORT.staging.md`) left untouched as user property.
+- Live QA on fresh `127.0.0.1:5005` (5000 held by bobmarks, 5002/5003 down): `/` 200 (Command Center v0.39.1), `/api/stats`, `/api/schedule`, `/api/digest`, `/api/syndication/metrics` all 200. Write-path roundtrip with `[QA-AUDIT-TEST]` payload: POST `/api/schedule` (2 panels, `auto`) → id 88, resolved `side-by-side`, GET read-back matched `pending`, DELETE ok, 0 left. `recommend-layout` → `side-by-side`; `split-preview` 600 chars → 2+2+2 chunks. Graceful `/api/shutdown` verified (200, process exit 0, port refused on re-probe).
+- Edge CDP `:9222` reachable: 2 stale 5002 Command Center tabs + `about:blank` leftovers, 1 generic `https://muse.ai/` tab (no project thread). No tabs closed, no console-error telemetry attach this pass (direct HTTP).
+- Muse.ai sweep NOT RUN (blocked) — no project-specific thread, no sanctioned post route; multi-model debate not driven. Needs Robert's Muse.ai project thread.
+- Secrets hygiene: placeholders + `os.environ.get` + masked output only; no live values in repo files.
+- Gaps: none new — open items remain Enterprise X webhook exploration + Muse.ai-side sweep.
+- Resumption: commit + push this HANDOFF entry (no version bump — no code changes).
