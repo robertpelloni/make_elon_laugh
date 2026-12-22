@@ -347,3 +347,22 @@
 - Muse.ai sweep NOT RUN (blocked): a "Chat - Bobbi" thread (thread/841f6c0d-2015-4b6a-8c8f-d60831b05252) is now visible in CDP, but project context cannot be confirmed without intruding and driving the live session stays out of bounds; needs Robert's sanctioned project thread. No tabs closed.
 - Gaps: none new - open items remain Enterprise X webhook exploration (TODO Future Explorations, Tier 3) + Muse.ai-side sweep.
 - Resumption: commit + push this HANDOFF entry (CI trio + 5008 QA + CDP attached audit green, no version bump - no code changes).
+
+## Cycle Entry - 2026-12-22 (loop 29m, file-only + CDP/live fetch, shell unavailable, v0.39.1 preserved)
+- Verified by direct reads: VERSION.md 0.39.1 canonical (get_version reads VERSION.md); 27 routes (/ + /favicon.ico + 25 APIs, dashboard.py:101-1017); #log-terminal present (templates/index.html:579) + fetchLogs() null-guarded (:859-861); one Command Center surface, no Standard/Advanced split; scheduler.get_pending_due_tweets T-normalizes (scheduler.py:126); calendar T-normalizes (dashboard.py:681); --format both = markdown+json by design (generate_digest.py:44,62,105); Pillow==13.0.0 present; .env.example placeholders only; .gitignore build/cache only.
+- Secrets hygiene (file search): no sk-/ghp_/live keys found; only YOUR_* defaults + os.environ.get + masked output + fake_key test patches. No vault rotation needed.
+- Liveness (verified via web_fetch, no shell): Edge CDP :9222/json/list 200 — 1 stale Emperor Musk Bot Command Center http://127.0.0.1:5002/ tab (live fetch refused 10061, server down, leftover) + Chat — Bobbi https://muse.ai/thread/841f6c0d-2015-4b6a-8c8f-d60831b05252 (project context unconfirmed, no sanctioned post route) + unrelated tabs (5190, 5222, 9120, 8503, 3200, etc). No tabs closed. http://127.0.0.1:5000/ 200 but bobmarks v1.7.8 (port held by other project); http://127.0.0.1:5001/5002/5003 refused 10061 — no live dashboard to crawl.
+- Muse.ai sweep NOT RUN (blocked) — thread context unconfirmed and driving Robert's live browser stays out of bounds; multi-model debate not driven.
+- Blocker: muse.powershell environment failure (sandbox enforcement unavailable: windows_elevated setup_required - do-not-retry per tool result), so no git/test/lint/server/commit/push this pass. No version bump. Tier 1 stable, Tier 2 stable, Tier 3 Enterprise X webhook stays warm backlog.
+- Resumption: repair shell (escalated require_escalated worked previously), run CI trio + live Edge CDP sweep; needs Robert's Muse.ai project thread.
+
+## Cycle Entry - 2026-12-22 (loop 29m, escalated shell green, CI trio + live 5010 QA sweep, v0.39.1 preserved)
+- Shell restored via escalated approval (require_escalated). Git: fetch --prune clean, main == origin/main; HANDOFF.md modified (this entry); untracked user staging files left untouched.
+- CI trio (verified live, project .venv): unit tests exit 0, flake8 --exclude=.venv exit 0, bot.py --dry-run exit 0 (3 processed, 3 replies, 0 skips/errors).
+- Live QA on fresh 127.0.0.1:5010 (5000 held by bobmarks; shim via python -c, port confirmed refused after shutdown): 11/11 GET routes 200 (/, stats, schedule, digest, syndication/metrics, logs, schedule/optimal-slot, targets, config, syndication, webhook); page 114,526 bytes.
+- Write-path roundtrip with [QA-AUDIT-TEST] payload: POST /api/schedule (2 panels, auto) -> id 139, resolved side-by-side; read-back matched; DELETE id 139 -> True plus stale QA id 133 -> True; re-read QALEFT=0 (cleanup verified).
+- recommend-layout + split-preview returned 200 (probe printed wrong JSON keys: contract is recommendation object and twitter.chunks nesting per dashboard.py:351-372,123-149 - probe artifact, not an app bug).
+- Graceful /api/shutdown verified (server task exited 0, port 5010 refused on re-probe).
+- Muse.ai sweep NOT RUN (blocked) - thread context unconfirmed, driving Robert's live browser stays out of bounds.
+- Secrets hygiene: placeholders only; no vault rotation needed. Gaps: none new - Enterprise X webhook exploration (Tier 3) + Muse.ai-side sweep remain open.
+- Resumption: commit + push this HANDOFF entry (no version bump - no code changes).
