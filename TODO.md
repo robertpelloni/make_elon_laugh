@@ -70,6 +70,10 @@
 - [x] Autonomous multi-panel infographic scheduling with auto-selected visual layouts (`db.py`, `scheduler.py`, `dashboard.py`, Command Center UI).
 - [x] CI trio green: 111/111 unit tests, flake8 clean, `bot.py --dry-run` exit 0.
 
+# Shipped v0.39.2 (2026-12-22)
+- [x] P1: OpenAI `chat.completions.create()` timeout (`joke_generator.py:163,231`) — both calls now `timeout=20` with offline fallback; `/api/content/rephrase` returns instead of hanging.
+- [x] Doc sync: `VERSION.md`/`CHANGELOG.md`/`MEMORY.md`/`DEPLOY.md` already on 0.39.2; `ROADMAP.md` Phase 5 header + fix line synced this pass (file-only, no behavior change).
+
 # Shipped v0.39.1 (2026-12-21)
 - [x] P0: restored Runtime Diagnostics Logs card (`#log-terminal`) + null-guarded `fetchLogs()` + `test_index_route` lock; CDP re-sweep green.
 - [x] Live QA sweep (2026-12-21): fresh 5003 server — `/`, `/api/stats`, `/api/schedule`, `/api/digest`, `/api/syndication/metrics`, `/api/logs` all 200; 2 stale `[QA-AUDIT-TEST]` rows cleaned via DELETE + read-back; graceful shutdown verified.

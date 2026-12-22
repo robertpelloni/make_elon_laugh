@@ -473,3 +473,21 @@
 - Edge CDP: `:9222/json/list` 200 via fetch earlier (27 tabs, no dashboard tab, no muse.ai tab in slice); listener attach blocked later — `:9222` refused 10061 at tab-create time (Edge remote-debug dropped mid-pass). No tabs touched. Muse.ai sweep NOT RUN (blocked, no project thread/sanctioned route).
 - Secrets: placeholders + masked output only; no live values. No vault rotation.
 - Ship: `db.py` + `dashboard.py` + `test_bot.py` + this entry; no version bump (bug fix on unreleased stranded tests, Robert to tag).
+
+## Cycle Entry - 2026-12-22 (loop 29m, file-only, shell + CDP down, v0.39.2 preserved)
+- Verified by direct reads: `VERSION.md` 0.39.2; `CHANGELOG.md` 0.39.2 timeout fix; `MEMORY.md` 0.39.2 line; `DEPLOY.md` 0.39.2 canonical; `dashboard.py` 27 routes (`/` + `/favicon.ico` + 25 APIs); `joke_generator.py` `timeout=20` both sites (`:163,:231`); `#log-terminal` + null-guarded `fetchLogs()`; one Command Center surface; `Pillow==13.0.0`; `.env.example` placeholders only.
+- Doc gap fixed this pass: `TODO.md` gained Shipped v0.39.2 section; `ROADMAP.md` Phase 5 header + fix line now records v0.39.2. No behavior change, no version bump.
+- Secrets hygiene (search): `YOUR_*` + `os.environ.get` + masked output + `fake_key` patches only — no live values. No vault rotation.
+- Liveness (web_fetch): Edge CDP `:9222/json/list` refused 10061 (remote-debug down); no live dashboard crawl. No tabs touched, no external sends.
+- Muse.ai sweep NOT RUN (blocked) — no CDP, no project thread, no sanctioned post route; multi-model debate not driven.
+- Blocker: `muse.powershell` `windows_elevated setup_required` (environment failure, do-not-retry) — no git/test/lint/server/commit/push. Tiers: Tier 1/2 stable, Tier 3 Enterprise X webhook stays warm backlog.
+- Resumption: repair shell + Edge `:9222`, run CI trio + live Edge sweep, needs Robert's Muse.ai thread; commit+push TODO/ROADMAP/HANDOFF sync when shell recovers.
+
+## Cycle Entry - 2026-12-22 (loop 29m, file-only VISION gap closure, v0.39.2 preserved)
+- VISION gap audit (verified by reads, no code changes): `bot.py:20-21` targets default `44196397` + 280-char guard + `--dry-run` 3-iteration cap + due-tweet + digest + polling loop; `joke_generator.py:17-39` clean STATIC_JOKES + astrophysics STATIC_FACTS + `PERSONAS:88-113` three personas + `TONE_STYLES:42-71` four tones + `timeout=20` both LLM sites `:163,:231`; `meme_generator.py:14-51` four themes + 600x340 card; `db.py:28-60` replied/scheduled/ratings schema + composite/account/media columns; `digest.py:18-53` health + backlog/approval alerts; `webhook.py:30-43` HMAC + backoff + auto-dispatch gate; `syndication.py:23-59` Mastodon/Bluesky formatters + dry-run + credential gates; `splitter.py:14-19` 280/300/500 limits + word boundaries; `tray.py:52-60` dashboard open + graceful shutdown + headless fallback; `dashboard.py:101-1014` 27 routes (`/` + `/favicon.ico` + 25 APIs) + `get_version:40-47` canonical + masked secrets; `requirements.txt` `Pillow==13.0.0`; `.env.example` placeholders only; `.gitignore` build/cache only. No VISION gaps.
+- Tiers: Tier 1 bot/dashboard/queue/meme/scheduler stable; Tier 2 digest/webhook/syndication/splitter stable; Tier 3 Enterprise X webhook stays warm backlog.
+- Secrets hygiene (file search): `YOUR_*` + `os.environ.get` + masked output + `fake_key` patches only — no live values copied. No vault rotation needed.
+- Liveness (file tools only, no shell retry): CDP `:9222` refused + `:5000` bobmarks-held + `:5001`/`:5002` refused per prior verified legs — no live crawl this pass. No tabs closed, no external sends.
+- Muse.ai sweep NOT RUN (blocked) — no project thread, no sanctioned post route; debate not driven. Driving live browser stays out of bounds.
+- Blocker: `muse.powershell` `windows_elevated setup_required` (do-not-retry) — no git/test/lint/server/commit/push. No version bump. Tree holds only this HANDOFF entry.
+- Resumption: repair shell + Edge `:9222`, run CI trio + live Edge CDP sweep; needs Robert's Muse.ai thread; commit+push this HANDOFF entry when shell recovers.
