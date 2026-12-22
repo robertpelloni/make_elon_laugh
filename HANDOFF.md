@@ -289,3 +289,24 @@
 - Secrets hygiene: placeholders + `os.environ.get` + masked output only; no live values in repo files.
 - Gaps: none new — open items remain Enterprise X webhook exploration (Tier 3) + Muse.ai-side sweep.
 - Resumption: commit + push this HANDOFF entry (trio + live QA green, no version bump — no code changes).
+
+## Cycle Entry - 2026-12-22 (file-only + CDP/live fetch, shell down, v0.39.1 preserved)
+- Verified by direct reads: VISION.md tactful humor bot; VERSION.md 0.39.1 matches CHANGELOG/MEMORY/DEPLOY; 26 routes (/ + 25 APIs, dashboard.py:101-1011); log-terminal (templates/index.html:579) + getElementById (:860); one Command Center surface, no Standard/Advanced split; Pillow 13.0.0; .env.example placeholders only.
+- Secrets hygiene (file search): YOUR_* hits in auth.py, dashboard.py, DEPLOY.md, docs/tests only — placeholders + os.environ.get + masked output, no live values. No vault rotation needed.
+- Liveness (verified via web_fetch, no shell): Edge CDP :9222/json/list 200 — generic Muse https://muse.ai/ tab (no project thread), stale Emperor Musk Bot Command Center http://127.0.0.1:5002/ tab, unrelated tabs. No tabs closed. http://127.0.0.1:5002/ refused 10061 — server down, tab leftover. http://127.0.0.1:5000/ 200 but bobmarks v1.7.8 (port held by other project), not this dashboard.
+- Muse.ai sweep NOT RUN (blocked) — no project-specific thread, no sanctioned post route; multi-model debate not driven. Driving Robert's browser stays out of bounds.
+- Blocker: muse.powershell environment failure (sandbox enforcement unavailable: windows_elevated setup_required — do-not-retry), so no git/test/lint/server/commit/push this pass. No version bump.
+- Gaps: none new — open items remain Enterprise X webhook exploration (Tier 3) + Muse.ai-side sweep.
+- Resumption: repair shell (escalated require_escalated worked previously), run CI trio + live Edge CDP sweep; needs Robert's Muse.ai project thread.
+
+## Cycle Entry - 2026-12-22 (escalated shell green, CI trio + live 5006 QA + CDP sweep, favicon fix)
+- Shell restored via escalated approval (require_escalated); default sandbox still setup_required. Tree at resume: M HANDOFF.md (file-only entry above) + untracked user staging files left untouched.
+- CI trio (verified live, project .venv): Ran 111 tests in 67.211s / OK exit 0; flake8 --exclude=.venv exit 0 clean; bot.py --dry-run exit 0 (3 processed, 3 replies, 0 skips/errors).
+- Live QA on fresh 127.0.0.1:5006 (5000 held by bobmarks; TEMP runner shim; slow boot ~2min): / 200 (113,873 bytes) + 10/10 further GET APIs 200 (stats, schedule, digest, syndication/metrics, logs, schedule/optimal-slot, targets, config, syndication, webhook).
+- Write-path roundtrip with [QA-AUDIT-TEST] payload: POST /api/schedule (2 panels, auto) → id 109, resolved side-by-side; GET ?limit=500 read-back matched (pending); recommend-layout → side-by-side with rationale; split-preview 600 chars → 2+2+2 chunks (first probe sent content key and correctly returned 0 chunks — contract key is text); DELETE {"id":109} → success; re-read 0 pending (cleanup verified). First POST attempt returned 400 Content cannot be empty from a PowerShell curl -d quoting artifact, not an app bug — file-based --data @file succeeded.
+- Edge CDP (own audit tab via :9222/json/new, closed afterward via /json/close; no user tabs touched): 25s Page/Runtime/Log/Network capture on pre-fix build → 0 exceptionThrown, 0 loadingFailed, 1 error-level entry = favicon.ico 404 (browser auto-request, no icon asset shipped). Fixed with additive GET /favicon.ico → 204 (dashboard.py:favicon). Re-sweep on fixed build (fresh tab, 15s incl. one fetchLogs poll): 31 events, 0/0/0. Tab closed.
+- Graceful /api/shutdown verified (200, port refused on re-probe). Note: dev DB holds one foreign pending row (id 107, @space_astronomy, API visual dispatch) not created by this cycle — left untouched.
+- Muse.ai sweep NOT RUN (blocked) — no project-specific thread, no sanctioned post route; multi-model debate not driven.
+- Secrets hygiene: placeholders + os.environ.get + masked output only; no live values. No vault rotation needed.
+- Version: 0.39.1 preserved per instruction — the favicon route ships unbumped in this commit; Robert to decide whether to tag it as 0.39.2 with a CHANGELOG entry.
+- Resumption: commit + push this entry (HANDOFF.md + dashboard.py); next cycle needs Robert's Muse.ai project thread for the external sweep.

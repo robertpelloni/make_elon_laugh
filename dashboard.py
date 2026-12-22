@@ -114,6 +114,12 @@ def index():
     return render_template('index.html', stats=stats, config=config_status, version=get_version())
 
 
+@app.route('/favicon.ico')
+def favicon():
+    """Silences browser auto-requests; no icon asset shipped."""
+    return "", 204
+
+
 @app.route('/api/split-preview', methods=['POST'])
 def api_split_preview():
     """
