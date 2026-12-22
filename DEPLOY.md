@@ -1,6 +1,6 @@
-# Deployment Instructions (v0.39.1)
+# Deployment Instructions (v0.39.2)
 
-Canonical version: see `VERSION.md` (currently `0.39.1`). Never hardcode the version in app logic; `dashboard.py:get_version()` reads it at runtime.
+Canonical version: see `VERSION.md` (currently `0.39.2` (synced 2026-12-22)). Never hardcode the version in app logic; `dashboard.py:get_version()` reads it at runtime.
 
 1. **Prerequisites:** Python 3.12 (project uses a local `.venv` via `uv`); Windows, Linux, or Docker host.
 2. **Install:** `uv pip install -r requirements.txt` (includes `tweepy[async]`, `Flask`, `openai`, `Pillow`, `python-dotenv`).
