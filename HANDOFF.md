@@ -268,3 +268,24 @@
 |- Secrets hygiene: placeholders + `os.environ.get` + masked output only — no live values in repo files. No vault rotation needed.
 |- Gaps: none new — open items remain Enterprise X webhook exploration (TODO Future Explorations, Tier 3) + Muse.ai-side sweep.
 |- Resumption: commit + push this HANDOFF entry (trio + live QA green, no version bump — no code changes).
+
+## Cycle Entry - 2026-12-22 (file-only + CDP/live fetch, shell down, v0.39.1 preserved)
+- Verified by direct reads: `VERSION.md` 0.39.1; 26 routes (`/` + 25 APIs, `dashboard.py:101-1011`); `#log-terminal` (`templates/index.html:579`) + null-guarded `fetchLogs()` (`:859-861`); one Command Center surface, no Standard/Advanced split; `scheduler.get_pending_due_tweets` T-normalizes (`scheduler.py:124-126`); calendar T-normalizes (`dashboard.py:675`); `--format both` = markdown+json by design (`generate_digest.py:44,62,105`); `Pillow==13.0.0` present; `.env.example` placeholders only; `.gitignore` build/cache only.
+- Secrets hygiene (file search): only `YOUR_*` defaults + `os.environ.get` + masked output + `fake_key` test patches — no live values. No vault rotation needed.
+- Liveness (verified via web_fetch, no shell): Edge CDP `:9222/json/list` reachable 200 — DANCE 4201, `(1) Chat — Bobbi https://muse.ai/` (generic, no project thread), HyperNexus, unrelated tabs; no Emperor dashboard tab, no stale 5002 tabs this pass. No tabs closed. `http://127.0.0.1:5000/` 200 but body is bobmarks v1.7.8 (port held by other project); `http://127.0.0.1:5002/` refused 10061 — no live dashboard to crawl.
+- Muse.ai sweep NOT RUN (blocked) — no project-specific thread, no sanctioned post route; multi-model debate not driven. Driving Robert's browser stays out of bounds.
+- Blocker: `muse.powershell` default sandbox `windows_elevated setup_required`, so no git/test/lint/server/commit/push this pass. No version bump.
+- Gaps: none new — open items remain Enterprise X webhook exploration (Tier 3) + Muse.ai-side sweep.
+- Resumption: repair shell (escalated `require_escalated` worked previously), run CI trio + live Edge CDP sweep; needs Robert's Muse.ai project thread.
+
+## Cycle Entry - 2026-12-22 (escalated shell green, CI trio + live QA sweep, v0.39.1 preserved)
+- Shell via escalated approval (`require_escalated`); default sandbox still `setup_required`. CI trio verified live in project `.venv`: `Ran 111 tests ... OK`, `flake8 --exclude=.venv` exit 0, `bot.py --dry-run` exit 0 (3 processed, 3 replies, 0 skips/errors).
+- Git sanitization: fetch --prune clean, `main` tracks `origin/main`; both stale branches confirmed merged ancestors — nothing stranded, left in place; no submodules; untracked staging files left untouched as user property.
+- Live QA on fresh `127.0.0.1:5003` (dashboard.py hardcodes 5000, held by bobmarks — ran via `python -c` shim on 127.0.0.1:5003): `/`, `/api/stats`, `/api/schedule`, `/api/digest`, `/api/syndication/metrics`, `/api/logs` all 200. Digest Healthy, federation Active.
+- Write-path roundtrip with `[QA-AUDIT-TEST]` payload: POST `/api/schedule` (2 panels, `auto`) → id 105, resolved `side-by-side`; GET read-back matched `pending`; DELETE `{"id":105}` → success True; re-read 0 pending (cleanup verified).
+- Graceful `/api/shutdown` verified: 200 `shutting down gracefully`, server process exited 0.
+- Edge CDP `:9222` reachable: stale `127.0.0.1:5002` Command Center tab present (server down, leftover), 1 generic `(3) Chat — Bobbi https://muse.ai/` tab (no project thread). No tabs closed.
+- Muse.ai sweep NOT RUN (blocked) — no project-specific thread, no sanctioned post route; multi-model debate not driven.
+- Secrets hygiene: placeholders + `os.environ.get` + masked output only; no live values in repo files.
+- Gaps: none new — open items remain Enterprise X webhook exploration (Tier 3) + Muse.ai-side sweep.
+- Resumption: commit + push this HANDOFF entry (trio + live QA green, no version bump — no code changes).
