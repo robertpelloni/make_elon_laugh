@@ -610,10 +610,7 @@ def api_schedule():
                 composite_layout=composite_layout
             )
             if tweet_id:
-                saved = next(
-                    (t for t in db.get_scheduled_tweets(limit=50) if t["id"] == tweet_id),
-                    {},
-                )
+                saved = db.get_scheduled_tweet_by_id(tweet_id) or {}
                 logging.info(
                     f"Enqueued scheduled tweet ID {tweet_id} [{account_handle}] "
                     f"for {scheduled_time} (theme: {media_theme}, "

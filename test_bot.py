@@ -341,6 +341,21 @@ class TestDatabaseStorage(unittest.TestCase):
             self.assertEqual(recent["likes"], 10)
             self.assertEqual(recent["retweets"], 5)
 
+    def test_get_scheduled_tweet_by_id(self):
+        tid = db.schedule_tweet(
+            "By-id probe", "2026-12-31 12:00:00", db_path=self.test_db,
+            composite_panels=[{"title": "A", "text": "one"}],
+            composite_layout="grid",
+        )
+        self.assertIsNotNone(tid)
+        row = db.get_scheduled_tweet_by_id(tid, db_path=self.test_db)
+        self.assertIsNotNone(row)
+        self.assertEqual(row["id"], tid)
+        self.assertEqual(row["content"], "By-id probe")
+        self.assertEqual(row["composite_layout"], "grid")
+        self.assertEqual(len(row["composite_panels"] or []), 1)
+        self.assertIsNone(db.get_scheduled_tweet_by_id(999999, db_path=self.test_db))
+
     def test_get_tweets_for_engagement_polling(self):
         db.record_reply("111", self.test_db)
         db.record_reply("222", self.test_db)
@@ -776,6 +791,36 @@ class TestDashboardAndEndpoints(unittest.TestCase):
         # DELETE non-existent schedule
         bad_del = self.client.delete('/api/schedule', json={"id": 999999})
         self.assertEqual(bad_del.status_code, 404)
+
+    def test_api_schedule_echo_under_queue_overflow(self):
+        # Regression: the POST echo looked the new row up in a limit=50
+        # pending window ordered by scheduled_time ASC. Past 50 nearer-dated
+        # pending rows, a far-future insert fell outside the window, so the
+        # echo came back with null composite fields even though the write
+        # succeeded. The handler must fetch the row by id instead.
+        from datetime import datetime, timedelta, timezone
+        test_db = "test_sched_overflow.db"
+        try:
+            db.init_db(test_db)
+            near = (datetime.now(timezone.utc) + timedelta(days=1)).strftime("%Y-%m-%d %H:%M:%S")
+            for i in range(55):
+                db.schedule_tweet(f"Overflow filler {i}", near, db_path=test_db)
+            far = (datetime.now(timezone.utc) + timedelta(days=60)).strftime("%Y-%m-%d %H:%M:%S")
+            with patch("dashboard.db.DB_PATH", test_db):
+                res = self.client.post("/api/schedule", json={
+                    "content": "Overflow echo probe",
+                    "scheduled_time": far,
+                    "composite_panels": ["Alpha: brief one", "Beta: brief two"],
+                    "composite_layout": "auto",
+                })
+                self.assertEqual(res.status_code, 200)
+                data = res.get_json()
+                self.assertTrue(data["success"])
+                self.assertEqual(data.get("composite_layout"), "side-by-side")
+                self.assertEqual(len(data.get("composite_panels") or []), 2)
+        finally:
+            if os.path.exists(test_db):
+                os.remove(test_db)
 
     def test_joke_generator_personas(self):
         # Verify all persona structures and content generation

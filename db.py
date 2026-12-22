@@ -325,6 +325,48 @@ def get_scheduled_tweets(status=None, account_handle=None, limit=20, db_path=DB_
         return []
 
 
+def get_scheduled_tweet_by_id(tweet_id, db_path=DB_PATH):
+    """Fetches one scheduled tweet by id, or None when missing."""
+    try:
+        with get_db_connection(db_path) as conn:
+            cursor = conn.cursor()
+            try:
+                cursor.execute(
+                    "SELECT id, content, scheduled_time, persona, status, created_at, "
+                    "account_handle, media_theme, composite_panels, composite_layout "
+                    "FROM scheduled_tweets WHERE id = ?",
+                    (int(tweet_id),),
+                )
+            except sqlite3.OperationalError:
+                init_db(db_path)
+                return None
+            r = cursor.fetchone()
+            if not r:
+                return None
+            panels = None
+            if len(r) > 8 and r[8]:
+                try:
+                    import json as _json2
+                    panels = _json2.loads(r[8])
+                except (TypeError, ValueError):
+                    panels = None
+            return {
+                "id": r[0],
+                "content": r[1],
+                "scheduled_time": r[2],
+                "persona": r[3],
+                "status": r[4],
+                "created_at": r[5],
+                "account_handle": r[6] if len(r) > 6 and r[6] else "@make_elon_laugh",
+                "media_theme": r[7] if len(r) > 7 and r[7] else None,
+                "composite_panels": panels,
+                "composite_layout": r[9] if len(r) > 9 and r[9] else None,
+            }
+    except (sqlite3.Error, ValueError, TypeError) as e:
+        logger.error(f"Database error fetching scheduled tweet {tweet_id}: {e}")
+        return None
+
+
 def update_scheduled_tweet_status(tweet_id, new_status, db_path=DB_PATH):
     """Updates the status of a scheduled tweet (e.g., 'sent', 'cancelled')."""
     try:

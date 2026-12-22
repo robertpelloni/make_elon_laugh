@@ -436,3 +436,40 @@
 - Secrets hygiene: placeholders + `os.environ.get` + masked output only — no live values in repo files. No vault rotation needed.
 - Gaps: none new — open items remain Enterprise X webhook exploration (TODO Future Explorations, Tier 3) + Muse.ai-side sweep.
 - Resumption: commit + push this HANDOFF entry (+ DEPLOY.md 0.39.2 header sync); no version bump — no code changes.
+
+## Cycle Entry - 2026-12-22 (loop 29m, file-only + CDP/live fetch, shell unavailable, v0.39.2 preserved)
+- Verified by direct reads: `VERSION.md` 0.39.2; `dashboard.py` 27 routes (`/` + `/favicon.ico` + 25 APIs, `app.route` search); `templates/index.html` `#log-terminal` (`:579`) + null-guarded `fetchLogs()` (`:860-861`); one Command Center surface, no Standard/Advanced split (search hitless); `scheduler.get_pending_due_tweets` T-normalizes (`scheduler.py:124-126`); calendar T-normalizes (`dashboard.py:681`); `--format both` = markdown+json by design (`generate_digest.py:44,62,105`); `joke_generator.py` `timeout=20` both sites (`:163,:231`); `Pillow==13.0.0` in `requirements.txt`; `.env.example` placeholders only; `.gitignore` build/cache only.
+- Secrets hygiene (file search): placeholders + `os.environ.get` + masked output only — no live values in repo files. Location check only. No vault rotation needed.
+- Liveness (web_fetch, no shell): CDP `:9222/json/list` 200 reachable (large tab set, ad iframes in visible slice); `127.0.0.1:5000` 200 bobmarks v1.7.9 (port held, not this dashboard); `5001`/`5002`/`5003` refused (10061) — no live dashboard to crawl. No tabs closed, no external sends.
+- Muse.ai sweep NOT RUN (blocked) — no project-specific thread confirmation, no sanctioned post route; multi-model debate not driven. Driving live browser stays out of bounds.
+- Blocker: `muse.powershell` environment failure (sandbox enforcement unavailable: `windows_elevated setup_required`, do-not-retry), so no git/test/lint/server/commit/push this pass. No version bump — no code changes.
+- Gaps: none new — open items remain Enterprise X webhook exploration (Tier 3) + Muse.ai-side sweep.
+- Resumption: repair shell (escalated `require_escalated` worked previously), run CI trio + live Edge CDP sweep; needs Robert's Muse.ai project thread; commit+push this HANDOFF entry when shell recovers.
+
+## Cycle Entry - 2026-12-22 (loop 29m, file-only + CDP/live fetch, shell unavailable, v0.39.2 preserved)
+- Verified by direct reads: `VERSION.md` 0.39.2; `dashboard.py` 27 decorators (`/` + `/favicon.ico` + 25 APIs); `#log-terminal` (`templates/index.html:579`) + null-guarded `fetchLogs()` (`:860-861`); single Command Center, no Advanced split; scheduler T-normalize (`scheduler.py:124-127`); calendar T-normalize (`dashboard.py:681`); `both`=md+json by design; `Pillow==13.0.0`; `.env.example` placeholders only; `.gitignore` build/cache only.
+- Secrets hygiene (search): placeholders + `os.environ.get` + masked output only — no live values. No vault rotation.
+- Liveness (web_fetch): CDP `:9222` 200 reachable (stale 5002 Command Center tab + generic muse.ai tab, no project thread); `:5000` bobmarks (port held); `:5001`/`:5002`/`:5003` refused — no live crawl. No tabs closed.
+- Muse.ai sweep NOT RUN (blocked) — no project thread, no sanctioned post route.
+- Blocker: `muse.powershell` `windows_elevated setup_required` — no git/test/lint/server/commit/push. No version bump.
+- Gaps: none new — Tier 3 Enterprise X webhook + Muse.ai sweep remain open.
+- Resumption: repair shell, CI trio + live Edge sweep, needs Robert's Muse.ai thread; commit+push when shell recovers.
+
+## Cycle Entry - 2026-12-22 (loop 29m, file-only, shell + CDP down, v0.39.2 preserved)
+- Verified by direct reads: `VERSION.md` 0.39.2; `VISION.md` tactful humor bot; `DEPLOY.md` venv/canonical flow; `dashboard.py` 25 APIs + `/` + `/favicon.ico` = 27 routes; `#log-terminal` (`templates/index.html:579`) + null-guarded `fetchLogs()` (`:860-861`); one Command Center surface; `Pillow==13.0.0`; `.env.example` placeholders only; `.gitignore` build/cache only.
+- Secrets hygiene: `.env.example` `YOUR_*` only; no live values in files read. No vault rotation needed.
+- Liveness (web_fetch): Edge CDP `:9222/json/list` refused 10061 this pass (Edge remote-debug down, changed from prior 200); `:5000` 200 bobmarks (port held, not this dashboard); `:5001` refused 10061 — no live dashboard to crawl. No tabs touched, no external sends.
+- Muse.ai sweep NOT RUN (blocked) — no reachable CDP, no project thread, no sanctioned post route.
+- Blocker: `muse.powershell` `windows_elevated setup_required` (environment failure, do-not-retry) — no git/test/lint/server/commit/push. No version bump.
+- Gaps: none new — Tier 3 Enterprise X webhook + Muse.ai sweep remain open.
+- Resumption: repair shell + Edge `:9222`, CI trio + live Edge sweep, needs Robert's Muse.ai thread; commit+push when shell recovers.
+
+## Cycle Entry - 2026-12-22 (loop 29m, stranded-test fix + CI trio + live 5013 QA, v0.39.2 preserved)
+- Stranded work adopted (was uncommitted `test_bot.py` +45): `test_get_scheduled_tweet_by_id` + `test_api_schedule_echo_under_queue_overflow` (113 tests total, was 111). Both failed green-path before the fix — real gaps, not stale.
+- Fix: new `db.get_scheduled_tweet_by_id()` by-id fetch (None when missing); `/api/schedule` POST echo now reads the row by id instead of scanning a `limit=50` pending window (far-future rows fell outside the window and echoed null composite fields).
+- CI trio (verified live, project `.venv`): 113/113 OK; `flake8 --exclude=.venv` exit 0; `bot.py --dry-run` exit 0.
+- Git: fetch --prune clean, `main` == `origin/main`; stale branches already merged ancestors, left in place; no submodules; untracked staging files left untouched.
+- Live QA on fresh `127.0.0.1:5013` (direct HTTP): 13/13 GET 200 (`/`, stats, schedule, digest, syndication/metrics, logs, optimal-slot, targets, config, syndication, webhook, theme, persona). Write-read-delete `[QA-AUDIT-TEST]`: POST id 193 `side-by-side` x2 panels, read-back matched, DELETE ok, QALEFT 0. `recommend-layout` + `split-preview` 200. Graceful `/api/shutdown` verified (port refused after).
+- Edge CDP: `:9222/json/list` 200 via fetch earlier (27 tabs, no dashboard tab, no muse.ai tab in slice); listener attach blocked later — `:9222` refused 10061 at tab-create time (Edge remote-debug dropped mid-pass). No tabs touched. Muse.ai sweep NOT RUN (blocked, no project thread/sanctioned route).
+- Secrets: placeholders + masked output only; no live values. No vault rotation.
+- Ship: `db.py` + `dashboard.py` + `test_bot.py` + this entry; no version bump (bug fix on unreleased stranded tests, Robert to tag).
