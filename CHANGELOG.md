@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.39.2] - 2026-12-22
+
+### Fixed
+- **OpenAI request timeouts (`joke_generator.py`)**: `fetch_llm_content()` and `rephrase_content()` called `chat.completions.create()` with no timeout, so a stalled LLM egress hung the endpoint (caught live: `POST /api/content/rephrase` exceeded 15s client timeout). Both calls now pass `timeout=20` and fall back to offline heuristics on failure. Re-verified: rephrase returns 200 in ~3s via fallback; 111/111 tests green, `flake8` clean.
+
 ## [0.39.1] - 2026-12-21
 
 ### Fixed

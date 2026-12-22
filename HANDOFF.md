@@ -398,3 +398,13 @@
 - Secrets hygiene: .env.example placeholders only + os.environ.get + masked output; no live values in repo files. No vault rotation needed.
 - Gaps: none new - open items remain Enterprise X webhook exploration (TODO Future Explorations, Tier 3) + Muse.ai-side sweep.
 - Resumption: commit + push this HANDOFF entry (no version bump - no code changes).
+
+## Cycle Entry - 2026-12-22 (loop 29m, P1 rephrase-hang fix, v0.39.2, listener-backed CDP sweep green)
+- P1 found live: POST /api/content/rephrase exceeded 15s client timeout (client gave up; server thread blocked). Root cause: both OpenAI chat-completion call sites (`fetch_llm_content`, `rephrase_content` in joke_generator.py) passed no timeout. Fix: `timeout=20` on both; existing try/except already falls back to offline heuristics.
+- Verification: rephrase 200 True 55 chars in 2.8s via fallback on fixed build; unit `test_rephrase_content_and_api` OK; full suite 111/111 OK; flake8 0.
+- Listener-backed CDP sweep on fresh 127.0.0.1:5006 (dedicated audit tab, Page/Runtime/Log/Network enabled): page title verified Command Center, 0 exceptions, 0 console errors, 0 failed requests, 0 bad statuses during load + navigate + rephrase window.
+- Exhaustive route/control crawl: 17/17 GET routes 200 (incl. binary meme/composite PNG downloads); POST controls all 200: test-generate, rephrase, meme-b64, split-preview, recommend-layout, composite, composite-download (PNG magic verified), syndication-poll, theme set/restore, persona set/restore.
+- Write-path roundtrips with cleanup: schedule POST id=154 -> read-back 1 -> DELETE -> 0 left; targets POST -> read-back -> DELETE -> cleaned; config same-value no-op; ratings POST +1 (1 residue vote row on [QA-AUDIT-TEST] content, no delete endpoint - disclosed).
+- Backend /api/logs: 52 buffered, 0 Traceback/Error-serving lines. Audit tabs closed via /json/close. Graceful /api/shutdown verified (port closed after; server task exit 0).
+- Skipped by design: POST /api/webhook dispatch_now (external send, needs Robert), POST /api/run-check (writes simulated reply rows with no cleanup path). Muse.ai sweep NOT RUN (blocked, needs Robert's project thread).
+- Ship: VERSION.md 0.39.2, CHANGELOG 0.39.2 entry, MEMORY timeout note; commit + push.

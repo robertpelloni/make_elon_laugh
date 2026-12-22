@@ -159,7 +159,8 @@ def fetch_llm_content(context_tweet_text, content_type="joke", persona="tactful_
                 {"role": "user", "content": prompt}
             ],
             max_tokens=60,
-            temperature=0.8
+            temperature=0.8,
+            timeout=20,
         )
 
         content = response.choices[0].message.content.strip()
@@ -226,7 +227,8 @@ def rephrase_content(content, persona="tactful_engineer", tone_style="witty"):
                     {"role": "user", "content": prompt}
                 ],
                 max_tokens=80,
-                temperature=0.7
+                temperature=0.7,
+                timeout=20,
             )
             rephrased = response.choices[0].message.content.strip().strip('"')
             if rephrased and len(rephrased) <= 280:
