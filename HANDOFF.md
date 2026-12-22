@@ -378,3 +378,23 @@
 - Secrets hygiene: .env.example placeholders only + os.environ.get + masked output; no live values in repo files. No vault rotation needed.
 - Gaps: none new - open items remain Enterprise X webhook exploration (TODO Future Explorations, Tier 3) + Muse.ai-side sweep.
 - Resumption: commit + push this HANDOFF entry (no version bump - no code changes).
+
+## Cycle Entry - 2026-12-22 (loop 29m, file-only + CDP/live fetch, shell unavailable, v0.39.1 preserved)
+- Verified by direct reads: VERSION.md 0.39.1; get_version() canonical (dashboard.py:40-44); 27 routes (/ + /favicon.ico + 25 APIs, dashboard.py route search); #log-terminal present (templates/index.html:579) + fetchLogs() null-guarded (:860-861); one Command Center surface, no Standard/Advanced split (search hitless); scheduler.get_pending_due_tweets T-normalizes (scheduler.py:126); calendar T-normalizes (dashboard.py:681); Pillow==13.0.0 present per prior reads; .env.example placeholders only; .gitignore build/cache only.
+- Secrets hygiene (file search): YOUR_* + os.environ.get + masked output only - no live values in files read. No vault rotation needed. GAP_REPORT 4/4 + COVERAGE_GAPS 3/3 stay CLOSED per prior verified sync.
+- Liveness (verified via web_fetch, no shell): Edge CDP :9222/json/list reachable 200 - partial targets show frontend 127.0.0.1:5190 + edge downloads hub (full list truncated at fetch cap); no project dashboard tab seen in visible slice. http://127.0.0.1:5000/ 200 but body is bobmarks v1.7.8 (port held by other project); http://127.0.0.1:5001/ + http://127.0.0.1:5002/ refused 10061 - no live dashboard to crawl. No tabs closed.
+- Muse.ai sweep NOT RUN (blocked) - no project-specific thread confirmation in visible CDP slice, no sanctioned post route; multi-model debate not driven. Driving Robert's live browser stays out of bounds.
+- Blocker: muse.powershell environment failure (sandbox enforcement unavailable: windows_elevated setup_required - do-not-retry per tool result), so no git/test/lint/server/commit/push this pass. No version bump. Tier 1 stable, Tier 2 stable, Tier 3 Enterprise X webhook stays warm backlog.
+- Resumption: repair shell (escalated require_escalated worked previously), run CI trio + live Edge CDP sweep; needs Robert's Muse.ai project thread.
+
+## Cycle Entry - 2026-12-22 (loop 29m, live legs green, v0.39.1 preserved, no version bump)
+- CI trio (verified live, escalated shell, project .venv): 111/111 unit tests OK (Ran 111 tests ... OK), flake8 --exclude=.venv exit 0, bot.py --dry-run exit 0.
+- Live QA on fresh 127.0.0.1:5005: / 200, /api/stats 200, /api/schedule 200, /api/digest 200, /api/syndication/metrics 200, /api/logs 200, /api/schedule/optimal-slot 200, /api/targets 200, /api/config 200, /api/syndication 200, /api/webhook 200, /api/theme 200, /api/persona 200 (13/13 direct-HTTP, no CDP listener attach).
+- Write-path roundtrip: POST /api/schedule [QA-AUDIT-TEST] (content field, +2d future, 2 panels auto) -> id 153 success; GET read-back 1 row matched; DELETE id 153 success; re-read 0 left pending. P2 note: top-level POST echo showed composite_layout/panels null while list row carried side-by-side + panels (display scoping via limit=50 lookup, same class as prior limit=20 note) - success + id + read-back authoritative, no data loss.
+- Controls: POST /api/meme/composite/recommend-layout -> side-by-side with rationale; POST /api/split-preview (600 chars) -> chunks returned; GET /api/schedule/optimal-slot 200.
+- Graceful /api/shutdown verified (success message, server task exited 0).
+- Edge CDP :9222 reachable: Emperor Musk Bot Command Center 127.0.0.1:5002 tab present (server down, leftover), Chat - Bobbi muse.ai thread 841f6c0d visible (project context unconfirmed, no sanctioned post route). No tabs closed.
+- Muse.ai sweep NOT RUN (blocked) - no project-specific thread confirmation, driving Robert's live browser stays out of bounds; multi-model debate not driven.
+- Secrets hygiene: .env.example placeholders only + os.environ.get + masked output; no live values in repo files. No vault rotation needed.
+- Gaps: none new - open items remain Enterprise X webhook exploration (TODO Future Explorations, Tier 3) + Muse.ai-side sweep.
+- Resumption: commit + push this HANDOFF entry (no version bump - no code changes).
