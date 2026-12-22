@@ -52,3 +52,4 @@
 *   [x] Autonomous multi-panel infographic scheduling with auto-selected visual layouts (store `composite_panels` + resolved `composite_layout` on `scheduled_tweets`, render at dispatch, surface in `/api/schedule` + queue UI).
 *   [x] P0 hardening in v0.39.1: restored Runtime Diagnostics Logs card (`#log-terminal`) + null-guarded `fetchLogs()` poller + `test_index_route` lock; CDP re-sweep green (0 console errors, 0 exceptions, 0 failed requests).
 *   Verification backlog (local legs green 2026-12-21: live 5003 sweep all-200 + QA-row cleanup + graceful shutdown; CI trio verified green: 111/111 tests, flake8 clean, dry-run exit 0); Muse.ai sweep needs Robert's project thread.
+*   Re-verified 2026-12-22 file-only: gap-to-doc sync green by reads (GAP 4/4, COVERAGE 3/3, T-normalize, `both` = md+json), 26-route parity surface intact; live legs blocked on shell repair + Muse.ai thread.

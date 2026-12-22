@@ -82,3 +82,9 @@
 - [x] Fixed 3 pre-existing HEAD test failures: stale `test_index_route` (template now says Command Center per docs), `--format stdout` cp1252 crash on Windows (UTF-8 fallback in `generate_digest.py`), rotted fixed date in `test_schedule_with_media_theme` (now future-relative). Full suite 110/110 green in project `.venv` (Python 3.12.11), `flake8` clean, `bot.py --dry-run` exit 0.
 - [x] Edge QA: dashboard on 127.0.0.1:5001 returned 200 on `/`, `/api/stats`, `/api/schedule`, `/api/digest`, `/api/syndication/metrics`; graceful `/api/shutdown` verified (process exited 0). Muse.ai sweep not run: only a generic Muse chat tab exists, no project thread, no sanctioned post route.
 - [ ] Next: Phase 5 autonomous visual scheduling (ROADMAP) as v0.39.0.
+
+# Cycle Gap Extraction (2026-12-22 — file-only + CDP/live fetch, v0.39.1 preserved)
+- [x] Gap-to-doc sync re-verified by reads: GAP_REPORT 4/4 CLOSED (`test_bot.py:166-190`); COVERAGE_GAPS 3/3 CLOSED (`TestAnalyticsTracker :417-437`, sqlite Error `:399-414`, `get_twitter_client :441-450`); `generate_digest --format both` = markdown+json by design (`generate_digest.py:44,62,105`, asserted `test_bot.py:1204-1206`); scheduler + calendar T-normalize (`scheduler.py:124-127`, `dashboard.py:675`); ERROR_BOUNDARIES needs no change; UNCOVERED_SCENARIOS stays Tier 3.
+- [x] Parity re-verified by reads: 26 routes (`/` + 25 APIs), `#log-terminal` + null-guarded `fetchLogs()`, one Command Center surface, key `onclick` handlers resolve to defined JS functions.
+- [x] Liveness (web_fetch): CDP `:9222` reachable, no project dashboard tab, no project Muse.ai thread; `5001`/`5002` refused (10061) — no live crawl. Muse.ai sweep still blocked.
+- [ ] Shell-dependent legs blocked: CI trio, live server, Edge attach, commit/push need host repair; no version bump.
