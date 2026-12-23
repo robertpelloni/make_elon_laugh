@@ -35,6 +35,6 @@
 - Webhook adapters for Slack and Discord format and highlight active performance threshold alerts in outgoing payload blocks.
 - The CLI report exporter (`generate_digest.py`) supports exporting Markdown, HTML, and JSON simultaneously using `--format all` into structured timestamped archives.
 - Scheduled tweet calendar breakdown queries full pending tweet records directly up to 500 entries, preventing older historical rows from truncating pending distribution counts.
-- The project maintains comprehensive test coverage with 111 unit tests (`test_bot.py`, incl. `test_autonomous_visual_scheduling`) and passes all `flake8` lint checks cleanly.
+- The project maintains comprehensive test coverage with 113 unit tests (`test_bot.py`, incl. `test_autonomous_visual_scheduling` + `test_get_scheduled_tweet_by_id`) and passes all `flake8` lint checks cleanly.
 - `Pillow==13.0.0` is a required dependency (`meme_generator.py` imports PIL); the project-local `.venv` (Python 3.12.11 via `uv`) installs `requirements.txt` cleanly and runs the full suite green.
 - Fixed pre-existing HEAD failures in v0.38.1: Command Center wording restored in dashboard template, `--format stdout` UTF-8 fallback on Windows consoles, future-relative scheduling test date.
